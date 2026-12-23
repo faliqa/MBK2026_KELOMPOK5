@@ -1,0 +1,5866 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Kang Pisman Tales: Penjaga Bumi Parahyangan</title>
+<style>
+:root{
+  --panel:#171d2b; --line:#38425e; --ink:#e9eefc;
+  --org:#7bd44f; --ano:#5cb8e6; --b3:#f0c419;
+}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:radial-gradient(circle at 50% -10%,#1d2740,#06080d 70%);
+  color:var(--ink);font-family:ui-monospace,"Courier New",monospace}
+#app{position:relative;width:100vw;height:100vh;height:100dvh;margin:0}
+canvas{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;border:0;border-radius:0;
+  box-shadow:none}
+
+#hud{position:absolute;inset:0;pointer-events:none;font-size:11px;letter-spacing:.5px}
+#topbar{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:6px;align-items:center;
+  background:linear-gradient(180deg,rgba(24,32,49,.97),rgba(10,14,22,.88));
+  border:2px solid #52617e;border-radius:4px;padding:6px 8px;pointer-events:auto;
+  box-shadow:0 3px 0 rgba(3,5,9,.82),0 8px 22px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.08)}
+.res{display:flex;align-items:center;gap:5px;padding:3px 7px;border:1px solid #3b4762;border-radius:3px;
+  background:linear-gradient(180deg,#1a2333,#0d1320);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 2px 0 #070a10}
+.res b{font-size:13px}
+#level-widget{display:flex;align-items:center;gap:7px;min-width:118px;padding:3px 7px;
+  border:1px solid #53648a;border-radius:3px;color:#d4e4ff;
+  background:linear-gradient(180deg,#202c45,#111a2b);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 2px 0 #070a10}
+#level-widget strong{font-size:10px;white-space:nowrap;color:#ffe28a}
+#level-widget strong b{font-size:14px}
+.level-xp{display:flex;flex:1;min-width:50px;flex-direction:column;gap:2px}
+.level-xp small{font-size:8px;color:#9eacc7;text-align:right}
+.level-track{height:5px;overflow:hidden;border:1px solid #394a6c;border-radius:2px;background:#0a101b}
+.level-track i{display:block;width:0;height:100%;background:linear-gradient(90deg,#4c9ce5,#a5dcff);
+  box-shadow:0 0 6px #65b5ff;transition:width .25s ease}
+#combo-meter{display:none;align-items:center;gap:6px;min-width:118px;padding:4px 7px;
+  border:1px solid #816331;border-radius:3px;color:#ffe17b;
+  background:linear-gradient(180deg,rgba(74,54,24,.92),rgba(31,25,18,.96));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 2px 0 #090b10}
+#combo-meter.active{display:flex;animation:comboIn .18s ease-out}
+#combo-meter span{font-size:8px;letter-spacing:1px}
+#combo-meter b{font-size:12px}
+.combo-track{height:5px;flex:1;min-width:24px;overflow:hidden;border:1px solid #72562d;
+  background:#17151a;border-radius:2px}
+.combo-track i{display:block;width:100%;height:100%;background:linear-gradient(90deg,#ff9d42,#ffe17b);
+  box-shadow:0 0 6px #ffbd55;transition:width .12s linear}
+@keyframes comboIn{from{transform:translateY(-3px);opacity:0}to{transform:none;opacity:1}}
+.dot{width:9px;height:9px;border-radius:1px;display:inline-block}
+.dot.org{background:var(--org)} .dot.ano{background:var(--ano)} .dot.b3{background:var(--b3)}
+.spacer{flex:1}
+#mythic-track{padding:3px 8px;border:1px solid #7a2d43;background:#20121a;color:#ff8fa3;border-radius:3px}
+#mythic-track b{color:#ffd9e0}
+#hud button{font-family:inherit;font-size:10px;letter-spacing:1px;cursor:pointer;
+  background:linear-gradient(180deg,#2c3b5a,#19233a);color:#cfe0ff;border:2px solid #526487;border-radius:3px;
+  padding:5px 9px;box-shadow:0 2px 0 #080b12,inset 0 1px 0 rgba(255,255,255,.12);
+  transition:filter .12s,transform .12s}
+#hud button:hover{filter:brightness(1.22);color:#fff;transform:translateY(-1px)}
+#prompt{position:absolute;left:50%;bottom:56px;transform:translateX(-50%);
+  background:rgba(8,11,18,.92);border:2px solid #4a5a86;border-radius:3px;
+  padding:5px 12px;font-size:11px;color:#dbe6ff;display:none;white-space:nowrap}
+#toast{position:absolute;left:50%;top:64px;transform:translateX(-50%);display:flex;flex-direction:column;
+  gap:4px;align-items:center;font-size:10px}
+.tst{background:rgba(8,11,18,.94);border-left:3px solid #6b7fb4;padding:4px 10px;border-radius:2px;
+  animation:tstIn .25s ease-out}
+@keyframes tstIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+.panel{position:absolute;inset:44px 24px 20px;background:rgba(9,13,21,.97);
+  border:3px solid var(--line);border-radius:5px;display:none;flex-direction:column;
+  pointer-events:auto;box-shadow:0 0 0 3px #05070c,0 12px 30px rgba(0,0,0,.6)}
+.panel.show{display:flex}
+.ph{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;
+  border-bottom:2px solid var(--line);background:#131a29}
+.ph h2{margin:0;font-size:12px;letter-spacing:2px;color:#bcd0f5}
+.x{font-family:inherit;background:#3a1c26;color:#ffb9c6;border:2px solid #6d3345;
+  border-radius:3px;padding:3px 9px;cursor:pointer;font-size:11px}
+.pb{padding:10px 12px;overflow-y:auto;flex:1;font-size:11px;line-height:1.6}
+.pb::-webkit-scrollbar{width:8px}
+.pb::-webkit-scrollbar-thumb{background:#2c3550}
+
+.itemrow{display:flex;gap:8px;align-items:center;border:1px solid #262f47;border-radius:3px;
+  padding:6px 8px;margin-bottom:6px;background:#111725}
+.itemrow .nm{flex:1}
+.itemrow small{display:block;color:#8d9ab8;font-size:9px}
+.tag{font-size:9px;padding:1px 5px;border-radius:2px;border:1px solid}
+.equip{font-family:inherit;font-size:9px;background:#16301f;color:#8fe4a8;border:1px solid #2f6b42;
+  padding:3px 7px;border-radius:2px;cursor:pointer}
+.equip.on{background:#3a2a10;color:#ffd489;border-color:#7a5a20}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.grid button{font-family:inherit;font-size:10px;text-align:left;background:#141c2c;color:#c3d4f2;
+  border:1px solid #2b3550;border-radius:3px;padding:6px;cursor:pointer}
+.grid button:hover{background:#1f2b44;color:#fff}
+.grid button.here{border-color:#5f8ce0;color:#a9c9ff}
+
+.skill-summary{display:flex;align-items:center;gap:12px;margin-bottom:12px;padding:10px 12px;
+  border:1px solid #354766;border-radius:4px;
+  background:linear-gradient(110deg,rgba(49,75,112,.38),rgba(17,24,39,.72))}
+.skill-summary strong{font-size:15px;color:#ffe28a}
+.skill-summary span{font-size:10px;color:#b9c9e6}
+.skill-summary b{margin-left:auto;color:#8fe4a8;font-size:10px}
+.skill-card{display:flex;align-items:center;gap:12px;margin-bottom:8px;padding:12px;
+  border:1px solid #2e3b57;border-radius:4px;
+  background:linear-gradient(120deg,rgba(32,45,68,.94),rgba(15,21,34,.97));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 3px 0 #080b12}
+.skill-copy{flex:1}
+.skill-copy h3{margin:0 0 4px;color:#cfe0ff;font-size:12px}
+.skill-copy p{margin:0 0 5px;color:#9baac5;font-size:10px}
+.skill-copy small{color:#7f91b2;font-size:9px;letter-spacing:1px}
+.skill-ranks{display:flex;gap:4px;margin-top:5px}
+.skill-ranks i{width:24px;height:5px;border:1px solid #43516c;background:#101624}
+.skill-ranks i.filled{border-color:#7bbfff;background:linear-gradient(90deg,#498ed0,#a5dcff);
+  box-shadow:0 0 5px rgba(101,181,255,.45)}
+.skill-up{min-width:96px;padding:7px 8px;border:2px solid #527b65;border-radius:3px;
+  background:linear-gradient(180deg,#28563d,#173324);color:#a7f0bc;font:inherit;font-size:9px;
+  letter-spacing:.5px;cursor:pointer;box-shadow:0 2px 0 #080b12}
+.skill-up:hover:not(:disabled){filter:brightness(1.2);transform:translateY(-1px)}
+.skill-up:disabled{opacity:.42;cursor:not-allowed;border-color:#424a59;background:#222936;color:#9aa3b3}
+
+#gacha-result{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.card{border:2px solid #333;border-radius:4px;padding:8px;text-align:center;background:#0e1420;
+  animation:pop .3s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.card .rc{font-size:9px;letter-spacing:1px}
+.card .cn{font-size:10px;margin-top:5px;color:#e7eeff;line-height:1.35}
+.row{display:flex;gap:8px;margin-top:8px}
+.row button{font-family:inherit;font-size:11px;padding:8px 14px;border-radius:3px;cursor:pointer;
+  background:#1d3a2a;color:#9ff0b9;border:2px solid #34704f}
+.row button:disabled{opacity:.4;cursor:not-allowed}
+
+#win{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;
+  align-items:center;text-align:center;background:radial-gradient(circle,rgba(30,20,50,.92),rgba(4,6,12,.97));
+  pointer-events:auto;gap:12px;padding:30px}
+#win.show{display:flex;animation:pop .5s}
+#win h1{font-size:22px;margin:0;color:#ffe28a;text-shadow:0 0 16px #ff9d3d,0 3px 0 #6b3d00;letter-spacing:3px}
+#win p{max-width:520px;font-size:11px;line-height:1.8;color:#cdd8f0}
+#win .st{font-size:12px;color:#8fe4a8}
+#win button{font-family:inherit;font-size:12px;padding:10px 20px;border-radius:3px;cursor:pointer;
+  background:#2b1f4d;color:#dcc8ff;border:2px solid #6a52a8}
+
+.dialogue{position:absolute;z-index:5;left:50%;bottom:28px;transform:translateX(-50%);
+  width:min(680px,calc(100% - 32px));display:none;padding:14px 18px;
+  background:rgba(9,13,21,.97);border:3px solid #4a5a86;border-radius:5px;
+  box-shadow:0 0 0 3px #05070c,0 12px 30px rgba(0,0,0,.6);pointer-events:auto}
+.dialogue.show{display:block}
+.dialogue strong{color:#ffe28a;font-size:12px;letter-spacing:1px}
+.dialogue p{margin:8px 0 12px;font-size:12px;line-height:1.6;color:#e9eefc}
+.dialogue-footer{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dialogue-footer small{color:#8d9ab8;font-size:10px}
+.dialogue-footer button{font-family:inherit;font-size:10px;cursor:pointer;padding:5px 10px;
+  background:#1d2740;color:#cfe0ff;border:2px solid #3b4a70;border-radius:3px}
+
+@media (max-width:760px){
+  #topbar{gap:3px;padding:5px}
+  .res{gap:3px;padding:3px 4px}
+  #hud button{font-size:8px;padding:4px 5px}
+  #mythic-track{padding:3px 4px;font-size:9px}
+  #level-widget{min-width:76px;padding:3px 4px;gap:4px}
+  .level-xp{min-width:34px}
+  .level-xp small{font-size:7px}
+  #combo-meter{min-width:82px;padding:3px 4px;gap:3px}
+  #combo-meter span{font-size:7px}
+  #combo-meter b{font-size:10px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="game" width="960" height="576"></canvas>
+
+  <div id="hud">
+    <div id="topbar">
+      <div class="res"><span class="dot org"></span>Organik <b id="c-organik">0</b></div>
+      <div class="res"><span class="dot ano"></span>Anorganik <b id="c-anorganik">0</b></div>
+      <div class="res"><span class="dot b3"></span>B3 <b id="c-b3">0</b></div>
+      <div id="level-widget" aria-label="Level dan pengalaman">
+        <strong>LV <b id="level-value">1</b></strong>
+        <div class="level-xp">
+          <div class="level-track"><i id="level-fill"></i></div>
+          <small><span id="level-xp">0</span>/<span id="level-next">100</span> XP</small>
+        </div>
+      </div>
+      <div id="combo-meter" aria-live="polite">
+        <span>COMBO</span><b id="combo-value">x0</b>
+        <div class="combo-track"><i id="combo-fill"></i></div>
+      </div>
+      <div class="spacer"></div>
+      <div id="mythic-track">MYTHIC <b id="c-mythic">0/3</b></div>
+      <button id="btn-skills">SKILL</button>
+      <button id="btn-inv">BUKU KOLEKSI</button>
+      <button id="btn-map">PETA</button>
+    </div>
+    <div id="toast"></div>
+    <div id="prompt"></div>
+  </div>
+
+  <div class="panel" id="panel-inv">
+    <div class="ph"><h2>BUKU KOLEKSI &amp; INVENTORY</h2><button class="x" data-close>X</button></div>
+    <div class="pb" id="inv-body"></div>
+  </div>
+
+  <div class="panel" id="panel-skills">
+    <div class="ph"><h2>LEVEL &amp; SKILL</h2><button class="x" data-close>X</button></div>
+    <div class="pb">
+      <div class="skill-summary" id="skill-summary"></div>
+      <div id="skill-list"></div>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-map">
+    <div class="ph"><h2>PETA CEPAT BANDUNG</h2><button class="x" data-close>X</button></div>
+    <div class="pb"><div class="grid" id="map-grid"></div></div>
+  </div>
+
+  <div class="panel" id="panel-gacha">
+    <div class="ph"><h2 id="gacha-title">MESIN GACHA</h2><button class="x" data-close>X</button></div>
+    <div class="pb">
+      <div id="gacha-info"></div>
+      <div class="row">
+        <button id="pull1">TARIK 1x - 3 sampah</button>
+        <button id="pull10">TARIK 10x - 30 sampah</button>
+      </div>
+      <div id="gacha-result"></div>
+    </div>
+  </div>
+
+  <div id="dialogue" class="dialogue" role="dialog" aria-modal="true" aria-live="polite">
+    <strong id="dialogue-name"></strong>
+    <p id="dialogue-text"></p>
+    <div class="dialogue-footer">
+      <small>Tekan E / Spasi untuk lanjut • ESC untuk tutup</small>
+      <button id="dialogue-next">LANJUT</button>
+    </div>
+  </div>
+
+  <div id="win">
+    <h1>KOTA BANDUNG TERSELAMATKAN!</h1>
+    <p>Ketiga Mythic Penjaga Parahyangan telah bangkit. Bandung bebas dari tumpukan sampah!</p>
+    <div class="st" id="win-stats"></div>
+    <button id="btn-roam">LANJUT BERMAIN (FREE ROAM)</button>
+  </div>
+</div>
+<script>
+(() => {
+  // src/core/config.js
+  var GAME_CONFIG = {
+    TILE: 16,
+    SCALE: 3,
+    COLS: 32,
+    ROWS: 20,
+    SPEED: 96,
+    PICK_RANGE: 36,
+    MAGNET_BASE: 24,
+    EXTRA_CHANCE: 0.25,
+    TRASH_MAX: 6,
+    TRASH_RESPAWN: 3.2,
+    MYTHIC_TICK: 8,
+    PITY_LIMIT: 12,
+    SHAKE_DECAY: 7,
+    SAVE_KEY: "kangpisman_save_v1"
+  };
+  var S = GAME_CONFIG.SCALE;
+  var T = GAME_CONFIG.TILE;
+  var DEBUG = {
+    infiniteStock: false,
+    revealHitbox: false,
+    speed: 1
+  };
+
+  // src/state.js
+  var PLAYER_STATE = {
+    x: 0,
+    y: 0,
+    dir: "down",
+    moving: false,
+    animT: 0,
+    frame: 0,
+    map: "lobby",
+    stock: { organik: 0, anorganik: 0, b3: 0 },
+    mythics: { organik: false, anorganik: false, b3: false },
+    pity: { organik: 0, anorganik: 0, b3: 0 },
+    inventory: [],
+    decor: [],
+    collectors: [],
+    equipped: { speed: null, magnet: null, extra: null },
+    genTimer: { organik: 0, anorganik: 0, b3: 0 },
+    combo: { count: 0, timeLeft: 0 },
+    progression: {
+      level: 1,
+      xp: 0,
+      skillPoints: 0,
+      skills: { speed: 0, magnet: 0, combo: 0 }
+    },
+    missions: { starterWaste: { goal: 5, completed: false, rewarded: false } },
+    stats: { picked: 0, pulls: 0 },
+    won: false,
+    freeRoam: false,
+    shake: 0
+  };
+  var RUNTIME = {
+    nearest: null,
+    gachaTheme: null,
+    transitioning: 0,
+    lastT: 0
+  };
+  var keys = /* @__PURE__ */ new Set();
+
+  // src/data/maps.json
+  var maps_default = {
+    lobby: {
+      id: "lobby",
+      name: "Plaza Gedung Sate",
+      kind: "lobby",
+      floor: "plaza",
+      w: 32,
+      h: 20,
+      walls: [
+        [
+          0,
+          0,
+          32,
+          1
+        ],
+        [
+          0,
+          19,
+          32,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          20
+        ],
+        [
+          31,
+          0,
+          1,
+          20
+        ]
+      ],
+      paths: [
+        [
+          6,
+          2
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          6,
+          4
+        ],
+        [
+          6,
+          5
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          6,
+          8
+        ],
+        [
+          6,
+          9
+        ],
+        [
+          6,
+          10
+        ],
+        [
+          6,
+          11
+        ],
+        [
+          6,
+          12
+        ],
+        [
+          6,
+          13
+        ],
+        [
+          6,
+          14
+        ],
+        [
+          6,
+          15
+        ],
+        [
+          16,
+          2
+        ],
+        [
+          16,
+          3
+        ],
+        [
+          16,
+          4
+        ],
+        [
+          16,
+          5
+        ],
+        [
+          16,
+          6
+        ],
+        [
+          16,
+          7
+        ],
+        [
+          16,
+          8
+        ],
+        [
+          16,
+          9
+        ],
+        [
+          16,
+          10
+        ],
+        [
+          16,
+          11
+        ],
+        [
+          16,
+          12
+        ],
+        [
+          16,
+          13
+        ],
+        [
+          16,
+          14
+        ],
+        [
+          16,
+          15
+        ],
+        [
+          26,
+          2
+        ],
+        [
+          26,
+          3
+        ],
+        [
+          26,
+          4
+        ],
+        [
+          26,
+          5
+        ],
+        [
+          26,
+          6
+        ],
+        [
+          26,
+          7
+        ],
+        [
+          26,
+          8
+        ],
+        [
+          26,
+          9
+        ],
+        [
+          26,
+          10
+        ],
+        [
+          26,
+          11
+        ],
+        [
+          26,
+          12
+        ],
+        [
+          26,
+          13
+        ],
+        [
+          26,
+          14
+        ],
+        [
+          26,
+          15
+        ],
+        [
+          2,
+          15
+        ],
+        [
+          3,
+          15
+        ],
+        [
+          4,
+          15
+        ],
+        [
+          5,
+          15
+        ],
+        [
+          7,
+          15
+        ],
+        [
+          8,
+          15
+        ],
+        [
+          9,
+          15
+        ],
+        [
+          10,
+          15
+        ],
+        [
+          11,
+          15
+        ],
+        [
+          12,
+          15
+        ],
+        [
+          13,
+          15
+        ],
+        [
+          14,
+          15
+        ],
+        [
+          15,
+          15
+        ],
+        [
+          17,
+          15
+        ],
+        [
+          18,
+          15
+        ],
+        [
+          19,
+          15
+        ],
+        [
+          20,
+          15
+        ],
+        [
+          21,
+          15
+        ],
+        [
+          22,
+          15
+        ],
+        [
+          23,
+          15
+        ],
+        [
+          24,
+          15
+        ],
+        [
+          25,
+          15
+        ],
+        [
+          27,
+          15
+        ],
+        [
+          28,
+          15
+        ],
+        [
+          29,
+          15
+        ],
+        [
+          2,
+          16
+        ],
+        [
+          2,
+          17
+        ],
+        [
+          2,
+          18
+        ],
+        [
+          5,
+          16
+        ],
+        [
+          5,
+          17
+        ],
+        [
+          5,
+          18
+        ],
+        [
+          8,
+          16
+        ],
+        [
+          8,
+          17
+        ],
+        [
+          8,
+          18
+        ],
+        [
+          11,
+          16
+        ],
+        [
+          11,
+          17
+        ],
+        [
+          11,
+          18
+        ],
+        [
+          14,
+          16
+        ],
+        [
+          14,
+          17
+        ],
+        [
+          14,
+          18
+        ],
+        [
+          17,
+          16
+        ],
+        [
+          17,
+          17
+        ],
+        [
+          17,
+          18
+        ],
+        [
+          20,
+          16
+        ],
+        [
+          20,
+          17
+        ],
+        [
+          20,
+          18
+        ],
+        [
+          23,
+          16
+        ],
+        [
+          23,
+          17
+        ],
+        [
+          23,
+          18
+        ],
+        [
+          26,
+          16
+        ],
+        [
+          26,
+          17
+        ],
+        [
+          26,
+          18
+        ]
+      ],
+      portals: [
+        {
+          x: 6,
+          y: 2,
+          to: "fac_organik",
+          label: "Pabrik Organik"
+        },
+        {
+          x: 16,
+          y: 2,
+          to: "fac_anorganik",
+          label: "Pabrik Anorganik"
+        },
+        {
+          x: 26,
+          y: 2,
+          to: "fac_b3",
+          label: "Pabrik B3"
+        },
+        {
+          x: 2,
+          y: 18,
+          to: "z_peternakan",
+          label: "Peternakan Lembang"
+        },
+        {
+          x: 5,
+          y: 18,
+          to: "z_warung",
+          label: "Rumah Makan Sunda"
+        },
+        {
+          x: 8,
+          y: 18,
+          to: "z_taman",
+          label: "Taman Lansia"
+        },
+        {
+          x: 11,
+          y: 18,
+          to: "z_hutan",
+          label: "Tahura Djuanda"
+        },
+        {
+          x: 14,
+          y: 18,
+          to: "z_braga",
+          label: "Jalan Braga"
+        },
+        {
+          x: 17,
+          y: 18,
+          to: "z_sekolah",
+          label: "Sekolah"
+        },
+        {
+          x: 20,
+          y: 18,
+          to: "z_kantor",
+          label: "Perkantoran"
+        },
+        {
+          x: 23,
+          y: 18,
+          to: "z_rs",
+          label: "Rumah Sakit"
+        },
+        {
+          x: 26,
+          y: 18,
+          to: "z_industri",
+          label: "Kawasan Industri"
+        }
+      ],
+      decor: [
+        {
+          s: "gedung_sate",
+          tx: 16,
+          ty: 4
+        },
+        {
+          s: "tree",
+          tx: 2,
+          ty: 5
+        },
+        {
+          s: "tree",
+          tx: 29,
+          ty: 5
+        },
+        {
+          s: "tree",
+          tx: 3,
+          ty: 10
+        },
+        {
+          s: "tree",
+          tx: 28,
+          ty: 10
+        },
+        {
+          s: "tree",
+          tx: 7,
+          ty: 6
+        },
+        {
+          s: "tree",
+          tx: 25,
+          ty: 6
+        },
+        {
+          s: "tree",
+          tx: 1,
+          ty: 14
+        },
+        {
+          s: "tree",
+          tx: 30,
+          ty: 14
+        },
+        {
+          s: "bush",
+          tx: 4,
+          ty: 7
+        },
+        {
+          s: "bush",
+          tx: 27,
+          ty: 7
+        },
+        {
+          s: "bush",
+          tx: 4,
+          ty: 12
+        },
+        {
+          s: "bush",
+          tx: 27,
+          ty: 12
+        },
+        {
+          s: "bench",
+          tx: 10,
+          ty: 11
+        },
+        {
+          s: "bench",
+          tx: 21,
+          ty: 11
+        },
+        {
+          s: "bench",
+          tx: 12,
+          ty: 13
+        },
+        {
+          s: "bench",
+          tx: 20,
+          ty: 13
+        },
+        {
+          s: "lamp",
+          tx: 9,
+          ty: 8
+        },
+        {
+          s: "lamp",
+          tx: 23,
+          ty: 8
+        },
+        {
+          s: "lamp",
+          tx: 4,
+          ty: 14
+        },
+        {
+          s: "lamp",
+          tx: 28,
+          ty: 14
+        },
+        {
+          s: "rock",
+          tx: 5,
+          ty: 5
+        },
+        {
+          s: "rock",
+          tx: 26,
+          ty: 5
+        },
+        {
+          s: "pot",
+          tx: 11,
+          ty: 8
+        },
+        {
+          s: "pot",
+          tx: 21,
+          ty: 8
+        },
+        {
+          s: "pot",
+          tx: 11,
+          ty: 10
+        },
+        {
+          s: "pot",
+          tx: 21,
+          ty: 10
+        }
+      ],
+      npcs: [
+        {
+          id: "raka",
+          name: "Kang Raka",
+          dialogue: "raka",
+          sprite: "npc_raka",
+          x: 11,
+          y: 12
+        },
+        {
+          id: "sari",
+          name: "Teh Sari",
+          dialogue: "sari",
+          sprite: "npc_sari",
+          x: 15,
+          y: 12
+        },
+        {
+          id: "budi",
+          name: "Pak Budi",
+          dialogue: "budi",
+          sprite: "npc_budi",
+          x: 21,
+          y: 12
+        }
+      ],
+      showcase: [
+        {
+          tx: 5,
+          ty: 13
+        },
+        {
+          tx: 8,
+          ty: 13
+        },
+        {
+          tx: 11,
+          ty: 13
+        },
+        {
+          tx: 14,
+          ty: 14
+        },
+        {
+          tx: 18,
+          ty: 14
+        },
+        {
+          tx: 21,
+          ty: 13
+        },
+        {
+          tx: 24,
+          ty: 13
+        },
+        {
+          tx: 27,
+          ty: 13
+        },
+        {
+          tx: 9,
+          ty: 10
+        },
+        {
+          tx: 23,
+          ty: 10
+        },
+        {
+          tx: 12,
+          ty: 9
+        },
+        {
+          tx: 20,
+          ty: 9
+        }
+      ],
+      wallTheme: "plaza",
+      pathFloor: "dirt",
+      floorRegions: [],
+      spawn: {
+        x: 16,
+        y: 13
+      }
+    },
+    fac_organik: {
+      id: "fac_organik",
+      name: "Bio-Compost Greenhouse Lab",
+      kind: "factory",
+      theme: "organik",
+      floor: "greenhouse",
+      w: 28,
+      h: 18,
+      walls: [
+        [
+          0,
+          0,
+          28,
+          1
+        ],
+        [
+          0,
+          17,
+          28,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          18
+        ],
+        [
+          27,
+          0,
+          1,
+          18
+        ],
+        [
+          9,
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          1,
+          1
+        ],
+        [
+          16,
+          2,
+          1,
+          1
+        ]
+      ],
+      portals: [
+        {
+          x: 14,
+          y: 16,
+          to: "lobby",
+          label: "Kembali ke Plaza"
+        }
+      ],
+      machine: {
+        tx: 14,
+        ty: 4,
+        theme: "organik"
+      },
+      decor: [
+        {
+          s: "pot",
+          tx: 4,
+          ty: 4
+        },
+        {
+          s: "pot",
+          tx: 23,
+          ty: 4
+        },
+        {
+          s: "pipe",
+          tx: 5,
+          ty: 8
+        },
+        {
+          s: "pipe",
+          tx: 22,
+          ty: 8
+        },
+        {
+          s: "bush",
+          tx: 3,
+          ty: 12
+        },
+        {
+          s: "bush",
+          tx: 24,
+          ty: 12
+        },
+        {
+          s: "pot",
+          tx: 8,
+          ty: 12
+        },
+        {
+          s: "pot",
+          tx: 20,
+          ty: 12
+        },
+        {
+          s: "tank",
+          tx: 7,
+          ty: 3
+        },
+        {
+          s: "tank",
+          tx: 20,
+          ty: 3
+        },
+        {
+          s: "bench",
+          tx: 5,
+          ty: 10
+        },
+        {
+          s: "bench",
+          tx: 22,
+          ty: 10
+        },
+        {
+          s: "pot",
+          tx: 8,
+          ty: 10
+        },
+        {
+          s: "pot",
+          tx: 19,
+          ty: 10
+        }
+      ],
+      wallTheme: "greenhouse",
+      pathFloor: "greenhouse",
+      floorRegions: [
+        {
+          x: 2,
+          y: 2,
+          w: 5,
+          h: 4,
+          floor: "park"
+        },
+        {
+          x: 21,
+          y: 2,
+          w: 5,
+          h: 4,
+          floor: "park"
+        }
+      ],
+      paths: [
+        [
+          14,
+          15
+        ],
+        [
+          14,
+          14
+        ],
+        [
+          14,
+          13
+        ],
+        [
+          14,
+          12
+        ],
+        [
+          14,
+          11
+        ],
+        [
+          14,
+          10
+        ],
+        [
+          14,
+          9
+        ],
+        [
+          14,
+          8
+        ],
+        [
+          13,
+          8
+        ],
+        [
+          15,
+          8
+        ]
+      ],
+      spawn: {
+        x: 14,
+        y: 15
+      }
+    },
+    fac_anorganik: {
+      id: "fac_anorganik",
+      name: "Creative Recycle Studio",
+      kind: "factory",
+      theme: "anorganik",
+      floor: "studio",
+      w: 28,
+      h: 18,
+      walls: [
+        [
+          0,
+          0,
+          28,
+          1
+        ],
+        [
+          0,
+          17,
+          28,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          18
+        ],
+        [
+          27,
+          0,
+          1,
+          18
+        ],
+        [
+          9,
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          1,
+          1
+        ],
+        [
+          16,
+          2,
+          1,
+          1
+        ]
+      ],
+      portals: [
+        {
+          x: 14,
+          y: 16,
+          to: "lobby",
+          label: "Kembali ke Plaza"
+        }
+      ],
+      machine: {
+        tx: 14,
+        ty: 4,
+        theme: "anorganik"
+      },
+      decor: [
+        {
+          s: "desk",
+          tx: 4,
+          ty: 4
+        },
+        {
+          s: "desk",
+          tx: 23,
+          ty: 4
+        },
+        {
+          s: "printer",
+          tx: 7,
+          ty: 7
+        },
+        {
+          s: "printer",
+          tx: 20,
+          ty: 7
+        },
+        {
+          s: "pipe",
+          tx: 4,
+          ty: 11
+        },
+        {
+          s: "pipe",
+          tx: 23,
+          ty: 11
+        },
+        {
+          s: "bin",
+          tx: 3,
+          ty: 14
+        },
+        {
+          s: "bin",
+          tx: 24,
+          ty: 14
+        },
+        {
+          s: "bench",
+          tx: 9,
+          ty: 13
+        },
+        {
+          s: "bench",
+          tx: 19,
+          ty: 13
+        },
+        {
+          s: "desk",
+          tx: 5,
+          ty: 6
+        },
+        {
+          s: "desk",
+          tx: 22,
+          ty: 6
+        },
+        {
+          s: "printer",
+          tx: 8,
+          ty: 10
+        },
+        {
+          s: "printer",
+          tx: 19,
+          ty: 10
+        },
+        {
+          s: "bench",
+          tx: 5,
+          ty: 12
+        },
+        {
+          s: "bench",
+          tx: 22,
+          ty: 12
+        }
+      ],
+      wallTheme: "studio",
+      pathFloor: "studio",
+      floorRegions: [
+        {
+          x: 2,
+          y: 2,
+          w: 5,
+          h: 4,
+          floor: "office"
+        },
+        {
+          x: 21,
+          y: 2,
+          w: 5,
+          h: 4,
+          floor: "office"
+        }
+      ],
+      paths: [
+        [
+          14,
+          15
+        ],
+        [
+          14,
+          14
+        ],
+        [
+          14,
+          13
+        ],
+        [
+          14,
+          12
+        ],
+        [
+          14,
+          11
+        ],
+        [
+          14,
+          10
+        ],
+        [
+          14,
+          9
+        ],
+        [
+          14,
+          8
+        ],
+        [
+          13,
+          8
+        ],
+        [
+          15,
+          8
+        ]
+      ],
+      spawn: {
+        x: 14,
+        y: 15
+      }
+    },
+    fac_b3: {
+      id: "fac_b3",
+      name: "Cyberpunk Hazmat Reactor",
+      kind: "factory",
+      theme: "b3",
+      floor: "reactor",
+      w: 28,
+      h: 18,
+      walls: [
+        [
+          0,
+          0,
+          28,
+          1
+        ],
+        [
+          0,
+          17,
+          28,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          18
+        ],
+        [
+          27,
+          0,
+          1,
+          18
+        ],
+        [
+          9,
+          3,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          1,
+          1
+        ],
+        [
+          16,
+          2,
+          1,
+          1
+        ]
+      ],
+      portals: [
+        {
+          x: 14,
+          y: 16,
+          to: "lobby",
+          label: "Kembali ke Plaza"
+        }
+      ],
+      machine: {
+        tx: 14,
+        ty: 4,
+        theme: "b3"
+      },
+      decor: [
+        {
+          s: "tank",
+          tx: 4,
+          ty: 4
+        },
+        {
+          s: "tank",
+          tx: 23,
+          ty: 4
+        },
+        {
+          s: "pipe",
+          tx: 5,
+          ty: 8
+        },
+        {
+          s: "pipe",
+          tx: 22,
+          ty: 8
+        },
+        {
+          s: "tank",
+          tx: 4,
+          ty: 12
+        },
+        {
+          s: "tank",
+          tx: 23,
+          ty: 12
+        },
+        {
+          s: "oil",
+          tx: 8,
+          ty: 13
+        },
+        {
+          s: "oil",
+          tx: 20,
+          ty: 13
+        },
+        {
+          s: "medical",
+          tx: 7,
+          ty: 3
+        },
+        {
+          s: "medical",
+          tx: 21,
+          ty: 3
+        },
+        {
+          s: "tank",
+          tx: 6,
+          ty: 6
+        },
+        {
+          s: "tank",
+          tx: 21,
+          ty: 6
+        },
+        {
+          s: "pipe",
+          tx: 4,
+          ty: 10
+        },
+        {
+          s: "pipe",
+          tx: 23,
+          ty: 10
+        }
+      ],
+      wallTheme: "reactor",
+      pathFloor: "reactor",
+      floorRegions: [
+        {
+          x: 2,
+          y: 2,
+          w: 5,
+          h: 4,
+          floor: "industry"
+        },
+        {
+          x: 21,
+          y: 2,
+          w: 5,
+          h: 4,
+          floor: "industry"
+        }
+      ],
+      paths: [
+        [
+          14,
+          15
+        ],
+        [
+          14,
+          14
+        ],
+        [
+          14,
+          13
+        ],
+        [
+          14,
+          12
+        ],
+        [
+          14,
+          11
+        ],
+        [
+          14,
+          10
+        ],
+        [
+          14,
+          9
+        ],
+        [
+          14,
+          8
+        ],
+        [
+          13,
+          8
+        ],
+        [
+          15,
+          8
+        ]
+      ],
+      spawn: {
+        x: 14,
+        y: 15
+      }
+    },
+    z_peternakan: {
+      id: "z_peternakan",
+      name: "Peternakan Lembang",
+      kind: "zone",
+      type: "organik",
+      floor: "farm",
+      w: 28,
+      h: 18,
+      walls: [
+        [
+          0,
+          0,
+          28,
+          1
+        ],
+        [
+          0,
+          17,
+          28,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          18
+        ],
+        [
+          27,
+          0,
+          1,
+          18
+        ],
+        [
+          4,
+          4,
+          3,
+          1
+        ],
+        [
+          13,
+          4,
+          3,
+          1
+        ],
+        [
+          9,
+          7,
+          2,
+          1
+        ]
+      ],
+      portals: [
+        {
+          x: 14,
+          y: 16,
+          to: "lobby",
+          label: "Kembali ke Plaza"
+        }
+      ],
+      decor: [
+        {
+          s: "fence",
+          tx: 3,
+          ty: 5
+        },
+        {
+          s: "fence",
+          tx: 22,
+          ty: 5
+        },
+        {
+          s: "hay",
+          tx: 7,
+          ty: 4
+        },
+        {
+          s: "hay",
+          tx: 20,
+          ty: 4
+        },
+        {
+          s: "bush",
+          tx: 2,
+          ty: 11
+        },
+        {
+          s: "bush",
+          tx: 25,
+          ty: 11
+        },
+        {
+          s: "tree",
+          tx: 1,
+          ty: 7
+        },
+        {
+          s: "tree",
+          tx: 26,
+          ty: 7
+        },
+        {
+          s: "fence",
+          tx: 5,
+          ty: 10
+        },
+        {
+          s: "fence",
+          tx: 21,
+          ty: 10
+        },
+        {
+          s: "hay",
+          tx: 8,
+          ty: 7
+        },
+        {
+          s: "hay",
+          tx: 19,
+          ty: 7
+        },
+        {
+          s: "hay",
+          tx: 8,
+          ty: 13
+        },
+        {
+          s: "hay",
+          tx: 19,
+          ty: 13
+        }
+      ],
+      npcs: [
+        {
+          id: "farmer",
+          name: "Petani Lembang",
+          dialogue: "farmer",
+          sprite: "npc_budi",
+          x: 5,
+          y: 7
+        }
+      ],
+      animals: [
+        {
+          sprite: "cow",
+          x: 7,
+          y: 8,
+          phase: 0.4
+        },
+        {
+          sprite: "cow",
+          x: 21,
+          y: 8,
+          phase: 1.6
+        },
+        {
+          sprite: "chicken",
+          x: 10,
+          y: 12,
+          phase: 2.1
+        },
+        {
+          sprite: "chicken",
+          x: 18,
+          y: 12,
+          phase: 3.1
+        }
+      ],
+      wallTheme: "farm",
+      pathFloor: "farm",
+      floorRegions: [
+        {
+          x: 3,
+          y: 3,
+          w: 7,
+          h: 4,
+          floor: "dirt"
+        },
+        {
+          x: 18,
+          y: 3,
+          w: 7,
+          h: 4,
+          floor: "dirt"
+        }
+      ],
+      paths: [
+        [
+          14,
+          15
+        ],
+        [
+          14,
+          14
+        ],
+        [
+          14,
+          13
+        ],
+        [
+          14,
+          12
+        ],
+        [
+          14,
+          11
+        ],
+        [
+          14,
+          10
+        ],
+        [
+          14,
+          9
+        ],
+        [
+          14,
+          8
+        ],
+        [
+          13,
+          8
+        ],
+        [
+          15,
+          8
+        ]
+      ],
+      spawn: {
+        x: 14,
+        y: 15
+      }
+    },
+    z_warung: {
+      id: "z_warung",
+      name: "Rumah Makan Sunda",
+      kind: "zone",
+      type: "organik",
+      floor: "wood",
+      w: 28,
+      h: 18,
+      walls: [
+        [
+          0,
+          0,
+          28,
+          1
+        ],
+        [
+          0,
+          17,
+          28,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          18
+        ],
+        [
+          27,
+          0,
+          1,
+          18
+        ],
+        [
+          5,
+          4,
+          4,
+          1
+        ],
+        [
+          12,
+          5,
+          3,
+          1
+        ]
+      ],
+      portals: [
+        {
+          x: 14,
+          y: 16,
+          to: "lobby",
+          label: "Kembali ke Plaza"
+        }
+      ],
+      decor: [
+        {
+          s: "stove",
+          tx: 14,
+          ty: 3
+        },
+        {
+          s: "table",
+          tx: 6,
+          ty: 6
+        },
+        {
+          s: "table",
+          tx: 11,
+          ty: 6
+        },
+        {
+          s: "table",
+          tx: 17,
+          ty: 6
+        },
+        {
+          s: "table",
+          tx: 22,
+          ty: 6
+        },
+        {
+          s: "bench",
+          tx: 5,
+          ty: 10
+        },
+        {
+          s: "bench",
+          tx: 12,
+          ty: 10
+        },
+        {
+          s: "bench",
+          tx: 19,
+          ty: 10
+        },
+        {
+          s: "pot",
+          tx: 3,
+          ty: 3
+        },
+        {
+          s: "pot",
+          tx: 24,
+          ty: 3
+        },
+        {
+          s: "bin",
+          tx: 3,
+          ty: 14
+        },
+        {
+          s: "bin",
+          tx: 24,
+          ty: 14
+        },
+        {
+          s: "bench",
+          tx: 6,
+          ty: 8
+        },
+        {
+          s: "bench",
+          tx: 11,
+          ty: 8
+        },
+        {
+          s: "bench",
+          tx: 17,
+          ty: 8
+        },
+        {
+          s: "bench",
+          tx: 22,
+          ty: 8
+        },
+        {
+          s: "pot",
+          tx: 5,
+          ty: 13
+        },
+        {
+          s: "pot",
+          tx: 22,
+          ty: 13
+        }
+      ],
+      npcs: [
+        {
+          id: "restaurant",
+          name: "Kasir Restoran Sunda",
+          dialogue: "restaurant",
+          sprite: "npc_sari",
+          x: 10,
+          y: 8
+        }
+      ],
+      wallTheme: "wood",
+      pathFloor: "wood",
+      floorRegions: [
+        {
+          x: 2,
+          y: 2,
+          w: 24,
+          h: 3,
+          floor: "ceramic"
+        },
+        {
+          x: 2,
+          y: 12,
+          w: 24,
+          h: 4,
+          floor: "ceramic"
+        }
+      ],
+      paths: [
+        [
+          14,
+          15
+        ],
+        [
+          14,
+          14
+        ],
+        [
+          14,
+          13
+        ],
+        [
+          14,
+          12
+        ],
+        [
+          14,
+          11
+        ],
+        [
+          14,
+          10
+        ],
+        [
+          14,
+          9
+        ],
+        [
+          14,
+          8
+        ],
+        [
+          13,
+          8
+        ],
+        [
+          15,
+          8
+        ]
+      ],
+      spawn: {
+        x: 14,
+        y: 15
+      }
+    },
+    z_taman: {
+      id: "z_taman",
+      name: "Taman Lansia",
+      kind: "zone",
+      type: "organik",
+      floor: "park",
+      w: 28,
+      h: 18,
+      walls: [
+        [
+          0,
+          0,
+          28,
+          1
+        ],
+        [
+          0,
+          17,
+          28,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          18
+        ],
+        [
+          27,
+          0,
+          1,
+          18
+        ],
+        [
+          6,
+          5,
+          2,
+          1
+        ],
+        [
+          12,
+          5,
+          2,
+          1
+        ]
+      ],
+      portals: [
+        {
+          x: 14,
+          y: 16,
+          to: "lobby",
+          label: "Kembali ke Plaza"
+        }
+      ],
+      decor: [
+        {
+          s: "fountain",
+          tx: 14,
+          ty: 7
+        },
+        {
+          s: "tree",
+          tx: 2,
+          ty: 4
+        },
+        {
+          s: "tree",
+          tx: 25,
+          ty: 4
+        },
+        {
+          s: "tree",
+          tx: 4,
+          ty: 12
+        },
+        {
+          s: "tree",
+          tx: 23,
+          ty: 12
+        },
+        {
+          s: "bench",
+          tx: 10,
+          ty: 10
+        },
+        {
+          s: "bench",
+          tx: 18,
+          ty: 10
+        },
+        {
+          s: "lamp",
+          tx: 5,
+          ty: 14
+        },
+        {
+          s: "lamp",
+          tx: 23,
+          ty: 14
+        },
+        {
+          s: "bush",
+          tx: 7,
+          ty: 5
+        },
+        {
+          s: "bush",
+          tx: 21,
+          ty: 5
+        },
+        {
+          s: "bench",
+          tx: 7,
+          ty: 10
+        },
+        {
+          s: "bench",
+          tx: 21,
+          ty: 10
+        },
+        {
+          s: "lamp",
+          tx: 6,
+          ty: 8
+        },
+        {
+          s: "lamp",
+          tx: 22,
+          ty: 8
+        },
+        {
+          s: "pot",
+          tx: 4,
+          ty: 9
+        },
+        {
+          s: "pot",
+          tx: 24,
+          ty: 9
+        }
+      ],
+      npcs: [
+        {
+          id: "gardener",
+          name: "Penjaga Taman",
+          dialogue: "gardener",
+          sprite: "npc_raka",
+          x: 5,
+          y: 8
+        }
+      ],
+      animals: [
+        {
+          sprite: "pigeon",
+          x: 7,
+          y: 6,
+          phase: 0.2
+        },
+        {
+          sprite: "pigeon",
+          x: 13,
+          y: 8,
+          phase: 2.4
+        }
+      ],
+      wallTheme: "park",
+      pathFloor: "park",
+      floorRegions: [
+        {
+          x: 2,
+          y: 7,
+          w: 24,
+          h: 2,
+          floor: "stone"
+        },
+        {
+          x: 13,
+          y: 3,
+          w: 3,
+          h: 10,
+          floor: "stone"
+        }
+      ],
+      paths: [
+        [
+          14,
+          15
+        ],
+        [
+          14,
+          14
+        ],
+        [
+          14,
+          13
+        ],
+        [
+          14,
+          12
+        ],
+        [
+          14,
+          11
+        ],
+        [
+          14,
+          10
+        ],
+        [
+          14,
+          9
+        ],
+        [
+          14,
+          8
+        ],
+        [
+          13,
+          8
+        ],
+        [
+          15,
+          8
+        ]
+      ],
+      spawn: {
+        x: 14,
+        y: 15
+      }
+    },
+    z_hutan: {
+      id: "z_hutan",
+      name: "Tahura Djuanda",
+      kind: "zone",
+      type: "organik",
+      floor: "forest",
+      w: 28,
+      h: 18,
+      walls: [
+        [
+          0,
+          0,
+          28,
+          1
+        ],
+        [
+          0,
+          17,
+          28,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          18
+        ],
+        [
+          27,
+          0,
+          1,
+          18
+        ]
+      ],
+      portals: [
+        {
+          x: 14,
+          y: 16,
+          to: "lobby",
+          label: "Kembali ke Plaza"
+        }
+      ],
+      decor: [
+        {
+          s: "forest_tree",
+          tx: 3,
+          ty: 3
+        },
+        {
+          s: "pine",
+          tx: 7,
+          ty: 3
+        },
+        {
+          s: "forest_tree",
+          tx: 20,
+          ty: 3
+        },
+        {
+          s: "pine",
+          tx: 24,
+          ty: 3
+        },
+        {
+          s: "forest_tree",
+          tx: 3,
+          ty: 12
+        },
+        {
+          s: "pine",
+          tx: 8,
+          ty: 12
+        },
+        {
+          s: "forest_tree",
+          tx: 19,
+          ty: 12
+        },
+        {
+          s: "pine",
+          tx: 24,
+          ty: 12
+        },
+        {
+          s: "bridge",
+          tx: 14,
+          ty: 8
+        },
+        {
+          s: "bush",
+          tx: 5,
+          ty: 8
+        },
+        {
+          s: "bush",
+          tx: 22,
+          ty: 8
+        },
+        {
+          s: "pine",
+          tx: 2,
+          ty: 7
+        },
+        {
+          s: "pine",
+          tx: 25,
+          ty: 7
+        },
+        {
+          s: "bush",
+          tx: 5,
+          ty: 6
+        },
+        {
+          s: "bush",
+          tx: 22,
+          ty: 6
+        },
+        {
+          s: "bench",
+          tx: 6,
+          ty: 10
+        },
+        {
+          s: "bench",
+          tx: 21,
+          ty: 10
+        }
+      ],
+      npcs: [
+        {
+          id: "ranger",
+          name: "Jagawana Tahura",
+          dialogue: "ranger",
+          sprite: "npc_budi",
+          x: 4,
+          y: 8
+        }
+      ],
+      wallTheme: "forest",
+      pathFloor: "forest",
+      floorRegions: [
+        {
+          x: 12,
+          y: 2,
+          w: 4,
+          h: 14,
+          floor: "dirt"
+        }
+      ],
+      paths: [
+        [
+          14,
+          15
+        ],
+        [
+          14,
+          14
+        ],
+        [
+          14,
+          13
+        ],
+        [
+          14,
+          12
+        ],
+        [
+          14,
+          11
+        ],
+        [
+          14,
+          10
+        ],
+        [
+          14,
+          9
+        ],
+        [
+          14,
+          8
+        ],
+        [
+          13,
+          8
+        ],
+        [
+          15,
+          8
+        ]
+      ],
+      spawn: {
+        x: 14,
+        y: 15
+      }
+    },
+    z_braga: {
+      id: "z_braga",
+      name: "Jalan Braga & Alun-Alun",
+      kind: "zone",
+      type: "anorganik",
+      floor: "braga",
+      w: 28,
+      h: 18,
+      walls: [
+        [
+          0,
+          0,
+          28,
+          1
+        ],
+        [
+          0,
+          17,
+          28,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          18
+        ],
+        [
+          27,
+          0,
+          1,
+          18
+        ],
+        [
+          2,
+          3,
+          3,
+          1
+        ],
+        [
+          15,
+          3,
+          3,
+          1
+        ],
+        [
+          8,
+          7,
+          4,
+          1
+        ]
+      ],
+      portals: [
+        {
+          x: 14,
+          y: 16,
+          to: "lobby",
+          label: "Kembali ke Plaza"
+        }
+      ],
+      decor: [
+        {
+          s: "facade",
+          tx: 4,
+          ty: 3
+        },
+        {
+          s: "facade",
+          tx: 10,
+          ty: 3
+        },
+        {
+          s: "facade",
+          tx: 17,
+          ty: 3
+        },
+        {
+          s: "facade",
+          tx: 23,
+          ty: 3
+        },
+        {
+          s: "lamp",
+          tx: 3,
+          ty: 7
+        },
+        {
+          s: "lamp",
+          tx: 25,
+          ty: 7
+        },
+        {
+          s: "bench",
+          tx: 6,
+          ty: 5
+        },
+        {
+          s: "bench",
+          tx: 21,
+          ty: 5
+        },
+        {
+          s: "bench",
+          tx: 7,
+          ty: 12
+        },
+        {
+          s: "bench",
+          tx: 20,
+          ty: 12
+        },
+        {
+          s: "bush",
+          tx: 2,
+          ty: 13
+        },
+        {
+          s: "bush",
+          tx: 25,
+          ty: 13
+        },
+        {
+          s: "table",
+          tx: 6,
+          ty: 8
+        },
+        {
+          s: "table",
+          tx: 21,
+          ty: 8
+        },
+        {
+          s: "pot",
+          tx: 4,
+          ty: 9
+        },
+        {
+          s: "pot",
+          tx: 23,
+          ty: 9
+        },
+        {
+          s: "lamp",
+          tx: 11,
+          ty: 6
+        },
+        {
+          s: "lamp",
+          tx: 17,
+          ty: 6
+        }
+      ],
+      npcs: [
+        {
+          id: "tourist",
+          name: "Wisatawan Braga",
+          dialogue: "tourist",
+          sprite: "npc_raka",
+          x: 10,
+          y: 8
+        }
+      ],
+      wallTheme: "braga",
+      pathFloor: "braga",
+      floorRegions: [
+        {
+          x: 2,
+          y: 2,
+          w: 24,
+          h: 3,
+          floor: "wood"
+        }
+      ],
+      paths: [
+        [
+          14,
+          15
+        ],
+        [
+          14,
+          14
+        ],
+        [
+          14,
+          13
+        ],
+        [
+          14,
+          12
+        ],
+        [
+          14,
+          11
+        ],
+        [
+          14,
+          10
+        ],
+        [
+          14,
+          9
+        ],
+        [
+          14,
+          8
+        ],
+        [
+          13,
+          8
+        ],
+        [
+          15,
+          8
+        ]
+      ],
+      spawn: {
+        x: 14,
+        y: 15
+      }
+    },
+    z_sekolah: {
+      id: "z_sekolah",
+      name: "Sekolah",
+      kind: "zone",
+      type: "anorganik",
+      floor: "school",
+      w: 28,
+      h: 18,
+      walls: [
+        [
+          0,
+          0,
+          28,
+          1
+        ],
+        [
+          0,
+          17,
+          28,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          18
+        ],
+        [
+          27,
+          0,
+          1,
+          18
+        ],
+        [
+          5,
+          3,
+          3,
+          1
+        ],
+        [
+          12,
+          3,
+          3,
+          1
+        ],
+        [
+          9,
+          7,
+          2,
+          1
+        ]
+      ],
+      portals: [
+        {
+          x: 14,
+          y: 16,
+          to: "lobby",
+          label: "Kembali ke Plaza"
+        }
+      ],
+      decor: [
+        {
+          s: "flag",
+          tx: 14,
+          ty: 3
+        },
+        {
+          s: "hoop",
+          tx: 23,
+          ty: 4
+        },
+        {
+          s: "desk",
+          tx: 5,
+          ty: 5
+        },
+        {
+          s: "desk",
+          tx: 10,
+          ty: 5
+        },
+        {
+          s: "desk",
+          tx: 19,
+          ty: 5
+        },
+        {
+          s: "desk",
+          tx: 23,
+          ty: 10
+        },
+        {
+          s: "bench",
+          tx: 5,
+          ty: 11
+        },
+        {
+          s: "bench",
+          tx: 10,
+          ty: 11
+        },
+        {
+          s: "bin",
+          tx: 3,
+          ty: 14
+        },
+        {
+          s: "bin",
+          tx: 24,
+          ty: 14
+        },
+        {
+          s: "medical",
+          tx: 14,
+          ty: 10
+        },
+        {
+          s: "printer",
+          tx: 19,
+          ty: 11
+        },
+        {
+          s: "desk",
+          tx: 5,
+          ty: 8
+        },
+        {
+          s: "desk",
+          tx: 10,
+          ty: 8
+        },
+        {
+          s: "desk",
+          tx: 19,
+          ty: 8
+        },
+        {
+          s: "desk",
+          tx: 23,
+          ty: 8
+        },
+        {
+          s: "hoop",
+          tx: 4,
+          ty: 4
+        },
+        {
+          s: "bench",
+          tx: 22,
+          ty: 11
+        }
+      ],
+      npcs: [
+        {
+          id: "teacher",
+          name: "Guru Sekolah",
+          dialogue: "teacher",
+          sprite: "npc_sari",
+          x: 9,
+          y: 8
+        }
+      ],
+      wallTheme: "school",
+      pathFloor: "school",
+      floorRegions: [
+        {
+          x: 2,
+          y: 2,
+          w: 24,
+          h: 4,
+          floor: "ceramic"
+        },
+        {
+          x: 2,
+          y: 12,
+          w: 24,
+          h: 4,
+          floor: "stone"
+        }
+      ],
+      paths: [
+        [
+          14,
+          15
+        ],
+        [
+          14,
+          14
+        ],
+        [
+          14,
+          13
+        ],
+        [
+          14,
+          12
+        ],
+        [
+          14,
+          11
+        ],
+        [
+          14,
+          10
+        ],
+        [
+          14,
+          9
+        ],
+        [
+          14,
+          8
+        ],
+        [
+          13,
+          8
+        ],
+        [
+          15,
+          8
+        ]
+      ],
+      spawn: {
+        x: 14,
+        y: 15
+      }
+    },
+    z_kantor: {
+      id: "z_kantor",
+      name: "Perkantoran",
+      kind: "zone",
+      type: "anorganik",
+      floor: "office",
+      w: 28,
+      h: 18,
+      walls: [
+        [
+          0,
+          0,
+          28,
+          1
+        ],
+        [
+          0,
+          17,
+          28,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          18
+        ],
+        [
+          27,
+          0,
+          1,
+          18
+        ],
+        [
+          3,
+          4,
+          2,
+          2
+        ],
+        [
+          15,
+          4,
+          2,
+          2
+        ],
+        [
+          9,
+          7,
+          2,
+          1
+        ]
+      ],
+      portals: [
+        {
+          x: 14,
+          y: 16,
+          to: "lobby",
+          label: "Kembali ke Plaza"
+        }
+      ],
+      decor: [
+        {
+          s: "desk",
+          tx: 5,
+          ty: 5
+        },
+        {
+          s: "desk",
+          tx: 10,
+          ty: 5
+        },
+        {
+          s: "desk",
+          tx: 19,
+          ty: 5
+        },
+        {
+          s: "desk",
+          tx: 23,
+          ty: 5
+        },
+        {
+          s: "printer",
+          tx: 14,
+          ty: 4
+        },
+        {
+          s: "printer",
+          tx: 14,
+          ty: 10
+        },
+        {
+          s: "pot",
+          tx: 3,
+          ty: 3
+        },
+        {
+          s: "pot",
+          tx: 25,
+          ty: 3
+        },
+        {
+          s: "pot",
+          tx: 3,
+          ty: 13
+        },
+        {
+          s: "pot",
+          tx: 25,
+          ty: 13
+        },
+        {
+          s: "bin",
+          tx: 7,
+          ty: 13
+        },
+        {
+          s: "bin",
+          tx: 21,
+          ty: 13
+        },
+        {
+          s: "desk",
+          tx: 5,
+          ty: 9
+        },
+        {
+          s: "desk",
+          tx: 10,
+          ty: 9
+        },
+        {
+          s: "desk",
+          tx: 19,
+          ty: 9
+        },
+        {
+          s: "desk",
+          tx: 23,
+          ty: 9
+        },
+        {
+          s: "pot",
+          tx: 3,
+          ty: 9
+        },
+        {
+          s: "pot",
+          tx: 25,
+          ty: 9
+        }
+      ],
+      npcs: [
+        {
+          id: "worker",
+          name: "Pegawai Kantor",
+          dialogue: "worker",
+          sprite: "npc_raka",
+          x: 10,
+          y: 8
+        }
+      ],
+      wallTheme: "office",
+      pathFloor: "office",
+      floorRegions: [
+        {
+          x: 2,
+          y: 2,
+          w: 24,
+          h: 2,
+          floor: "school"
+        },
+        {
+          x: 2,
+          y: 13,
+          w: 24,
+          h: 3,
+          floor: "school"
+        }
+      ],
+      paths: [
+        [
+          14,
+          15
+        ],
+        [
+          14,
+          14
+        ],
+        [
+          14,
+          13
+        ],
+        [
+          14,
+          12
+        ],
+        [
+          14,
+          11
+        ],
+        [
+          14,
+          10
+        ],
+        [
+          14,
+          9
+        ],
+        [
+          14,
+          8
+        ],
+        [
+          13,
+          8
+        ],
+        [
+          15,
+          8
+        ]
+      ],
+      spawn: {
+        x: 14,
+        y: 15
+      }
+    },
+    z_rs: {
+      id: "z_rs",
+      name: "Rumah Sakit",
+      kind: "zone",
+      type: "b3",
+      floor: "hospital",
+      w: 28,
+      h: 18,
+      walls: [
+        [
+          0,
+          0,
+          28,
+          1
+        ],
+        [
+          0,
+          17,
+          28,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          18
+        ],
+        [
+          27,
+          0,
+          1,
+          18
+        ],
+        [
+          4,
+          3,
+          2,
+          2
+        ],
+        [
+          14,
+          3,
+          2,
+          2
+        ],
+        [
+          9,
+          7,
+          2,
+          1
+        ]
+      ],
+      portals: [
+        {
+          x: 14,
+          y: 16,
+          to: "lobby",
+          label: "Kembali ke Plaza"
+        }
+      ],
+      decor: [
+        {
+          s: "bed",
+          tx: 5,
+          ty: 5
+        },
+        {
+          s: "bed",
+          tx: 10,
+          ty: 5
+        },
+        {
+          s: "bed",
+          tx: 19,
+          ty: 5
+        },
+        {
+          s: "bed",
+          tx: 23,
+          ty: 5
+        },
+        {
+          s: "medical",
+          tx: 14,
+          ty: 3
+        },
+        {
+          s: "medical",
+          tx: 14,
+          ty: 11
+        },
+        {
+          s: "bin",
+          tx: 4,
+          ty: 12
+        },
+        {
+          s: "bin",
+          tx: 24,
+          ty: 12
+        },
+        {
+          s: "lamp",
+          tx: 3,
+          ty: 14
+        },
+        {
+          s: "lamp",
+          tx: 25,
+          ty: 14
+        },
+        {
+          s: "tank",
+          tx: 8,
+          ty: 11
+        },
+        {
+          s: "tank",
+          tx: 20,
+          ty: 11
+        },
+        {
+          s: "bed",
+          tx: 5,
+          ty: 9
+        },
+        {
+          s: "bed",
+          tx: 10,
+          ty: 9
+        },
+        {
+          s: "bed",
+          tx: 19,
+          ty: 9
+        },
+        {
+          s: "bed",
+          tx: 23,
+          ty: 9
+        },
+        {
+          s: "pot",
+          tx: 2,
+          ty: 9
+        },
+        {
+          s: "pot",
+          tx: 25,
+          ty: 9
+        }
+      ],
+      npcs: [
+        {
+          id: "medic",
+          name: "Petugas Medis",
+          dialogue: "medic",
+          sprite: "npc_sari",
+          x: 10,
+          y: 8
+        }
+      ],
+      wallTheme: "hospital",
+      pathFloor: "hospital",
+      floorRegions: [
+        {
+          x: 2,
+          y: 2,
+          w: 24,
+          h: 2,
+          floor: "ceramic"
+        }
+      ],
+      paths: [
+        [
+          14,
+          15
+        ],
+        [
+          14,
+          14
+        ],
+        [
+          14,
+          13
+        ],
+        [
+          14,
+          12
+        ],
+        [
+          14,
+          11
+        ],
+        [
+          14,
+          10
+        ],
+        [
+          14,
+          9
+        ],
+        [
+          14,
+          8
+        ],
+        [
+          13,
+          8
+        ],
+        [
+          15,
+          8
+        ]
+      ],
+      spawn: {
+        x: 14,
+        y: 15
+      }
+    },
+    z_industri: {
+      id: "z_industri",
+      name: "Kawasan Pabrik Industri",
+      kind: "zone",
+      type: "b3",
+      floor: "industry",
+      w: 28,
+      h: 18,
+      walls: [
+        [
+          0,
+          0,
+          28,
+          1
+        ],
+        [
+          0,
+          17,
+          28,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          18
+        ],
+        [
+          27,
+          0,
+          1,
+          18
+        ],
+        [
+          3,
+          3,
+          2,
+          2
+        ],
+        [
+          15,
+          3,
+          2,
+          2
+        ],
+        [
+          7,
+          6,
+          2,
+          1
+        ],
+        [
+          12,
+          6,
+          2,
+          1
+        ]
+      ],
+      portals: [
+        {
+          x: 14,
+          y: 16,
+          to: "lobby",
+          label: "Kembali ke Plaza"
+        }
+      ],
+      decor: [
+        {
+          s: "conveyor",
+          tx: 5,
+          ty: 4
+        },
+        {
+          s: "conveyor",
+          tx: 13,
+          ty: 4
+        },
+        {
+          s: "conveyor",
+          tx: 21,
+          ty: 4
+        },
+        {
+          s: "forklift",
+          tx: 4,
+          ty: 9
+        },
+        {
+          s: "tank",
+          tx: 2,
+          ty: 12
+        },
+        {
+          s: "tank",
+          tx: 25,
+          ty: 12
+        },
+        {
+          s: "oil",
+          tx: 8,
+          ty: 11
+        },
+        {
+          s: "oil",
+          tx: 18,
+          ty: 11
+        },
+        {
+          s: "pipe",
+          tx: 3,
+          ty: 3
+        },
+        {
+          s: "pipe",
+          tx: 24,
+          ty: 3
+        },
+        {
+          s: "conveyor",
+          tx: 10,
+          ty: 13
+        },
+        {
+          s: "conveyor",
+          tx: 18,
+          ty: 13
+        },
+        {
+          s: "conveyor",
+          tx: 5,
+          ty: 13
+        },
+        {
+          s: "conveyor",
+          tx: 21,
+          ty: 13
+        },
+        {
+          s: "tank",
+          tx: 6,
+          ty: 7
+        },
+        {
+          s: "tank",
+          tx: 21,
+          ty: 7
+        },
+        {
+          s: "pipe",
+          tx: 4,
+          ty: 7
+        },
+        {
+          s: "pipe",
+          tx: 23,
+          ty: 7
+        }
+      ],
+      npcs: [
+        {
+          id: "engineer",
+          name: "Teknisi Pabrik",
+          dialogue: "engineer",
+          sprite: "npc_budi",
+          x: 10,
+          y: 9
+        }
+      ],
+      slowZones: [
+        {
+          x: 8,
+          y: 11,
+          w: 2,
+          h: 1,
+          speed: 0.45
+        },
+        {
+          x: 18,
+          y: 11,
+          w: 2,
+          h: 1,
+          speed: 0.45
+        }
+      ],
+      wallTheme: "industry",
+      pathFloor: "industry",
+      floorRegions: [
+        {
+          x: 3,
+          y: 8,
+          w: 22,
+          h: 7,
+          floor: "factory"
+        }
+      ],
+      paths: [
+        [
+          14,
+          15
+        ],
+        [
+          14,
+          14
+        ],
+        [
+          14,
+          13
+        ],
+        [
+          14,
+          12
+        ],
+        [
+          14,
+          11
+        ],
+        [
+          14,
+          10
+        ],
+        [
+          14,
+          9
+        ],
+        [
+          14,
+          8
+        ],
+        [
+          13,
+          8
+        ],
+        [
+          15,
+          8
+        ]
+      ],
+      spawn: {
+        x: 14,
+        y: 15
+      }
+    }
+  };
+
+  // src/core/util.js
+  var rnd = (a, b) => a + Math.random() * (b - a);
+  var rndi = (a, b) => Math.floor(rnd(a, b + 1));
+  var clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  var dist = (a, b, c, d) => Math.hypot(a - c, b - d);
+  var pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  function hash2(x, y) {
+    let n = x * 374761393 + y * 668265263;
+    n = (n ^ n >> 13) * 1274126177;
+    return ((n ^ n >> 16) >>> 0) / 4294967296;
+  }
+
+  // src/systems/world.js
+  function solid(map, tx, ty) {
+    if (tx < 0 || ty < 0 || tx >= map.w || ty >= map.h) return true;
+    for (const [x, y, w, h] of map.walls)
+      if (tx >= x && tx < x + w && ty >= y && ty < y + h) return true;
+    return false;
+  }
+  function freeTiles(map) {
+    if (map._free) return map._free;
+    const out = [];
+    for (let y = 1; y < map.h - 1; y++)
+      for (let x = 1; x < map.w - 1; x++)
+        if (!solid(map, x, y)) out.push([x, y]);
+    map._free = out;
+    return out;
+  }
+  function initMap(map) {
+    if (!map.trash) map.trash = [];
+    if (!map._spawnT) map._spawnT = 0;
+  }
+  function getMapSpawn(map) {
+    const spawn = map.spawn || { x: Math.floor(map.w / 2), y: map.h - 3 };
+    return { x: spawn.x * T + T / 2, y: spawn.y * T + T / 2 };
+  }
+  function spawnTrash(map) {
+    if (map.kind !== "zone") return;
+    if (map.trash.length >= GAME_CONFIG.TRASH_MAX) return;
+    const ft = freeTiles(map);
+    for (let i = 0; i < 12; i++) {
+      const [tx, ty] = pick(ft);
+      const wx = tx * T + T / 2, wy = ty * T + T / 2;
+      if (dist(wx, wy, PLAYER_STATE.x, PLAYER_STATE.y) < T * 2) continue;
+      map.trash.push({ x: wx, y: wy, type: map.type, bob: rnd(0, 6.28) });
+      return;
+    }
+  }
+
+  // src/data/gacha.json
+  var gacha_default = {
+    rarity: {
+      common: { name: "COMMON", w: 45, color: "#9aa6bd" },
+      uncommon: { name: "UNCOMMON", w: 28, color: "#5cd98a" },
+      rare: { name: "RARE", w: 15, color: "#4fa8ff" },
+      epic: { name: "EPIC", w: 7, color: "#b06bff" },
+      legend: { name: "LEGEND", w: 3.5, color: "#ffb340" },
+      mythic: { name: "MYTHIC", w: 1.5, color: "#ff4d6d" }
+    },
+    categories: { deco: "Pajangan", buff: "Buff Progres", collector: "Pengumpul Otomatis" },
+    pool: {
+      organik: [
+        { id: "o1", n: "Pot Bunga Anggrek Bandung", r: "common", c: "deco", s: "pot" },
+        { id: "o2", n: "Bangku Taman Braga", r: "common", c: "deco", s: "bench" },
+        { id: "o3", n: "Tempat Sampah Pilah Estetik", r: "common", c: "deco", s: "bin" },
+        { id: "o4", n: "Semak Hias Parahyangan", r: "common", c: "deco", s: "bush" },
+        { id: "o5", n: "Lampu Taman Antik", r: "uncommon", c: "deco", s: "lamp" },
+        { id: "o6", n: "Pohon Rindang Cibeunying", r: "uncommon", c: "deco", s: "tree" },
+        { id: "o7", n: "Sepatu Lari Siliwangi", r: "rare", c: "buff", slot: "speed", d: "+35% kecepatan gerak" },
+        { id: "o8", n: "Sarung Tangan Magnet", r: "rare", c: "buff", slot: "magnet", d: "Radius ambil sampah lebih luas" },
+        { id: "o9", n: "Tas Kompresi Cikapundung", r: "epic", c: "buff", slot: "extra", d: "25% peluang +1 sampah ekstra" },
+        { id: "o10", n: "Drone Kompos Mini", r: "legend", c: "collector", type: "organik", radius: 100, gen: true },
+        { id: "o11", n: "Pohon Kalpataru Parahyangan", r: "mythic", c: "collector", type: "organik", radius: 130, gen: true }
+      ],
+      anorganik: [
+        { id: "a1", n: "Bangku Taman Braga", r: "common", c: "deco", s: "bench" },
+        { id: "a2", n: "Tempat Sampah Pilah Estetik", r: "common", c: "deco", s: "bin" },
+        { id: "a3", n: "Pot Bunga Anggrek Bandung", r: "common", c: "deco", s: "pot" },
+        { id: "a4", n: "Pipa Dekorasi Kota", r: "common", c: "deco", s: "pipe" },
+        { id: "a5", n: "Lampu Jalan Antik", r: "uncommon", c: "deco", s: "lamp" },
+        { id: "a6", n: "Batu Hias Taman", r: "uncommon", c: "deco", s: "rock" },
+        { id: "a7", n: "Sepatu Lari Siliwangi", r: "rare", c: "buff", slot: "speed", d: "+35% kecepatan gerak" },
+        { id: "a8", n: "Sarung Tangan Magnet", r: "rare", c: "buff", slot: "magnet", d: "Radius ambil sampah lebih luas" },
+        { id: "a9", n: "Tas Kompresi Cikapundung", r: "epic", c: "buff", slot: "extra", d: "25% peluang +1 sampah ekstra" },
+        { id: "a10", n: "Bot Pemungut Plastik", r: "legend", c: "collector", type: "anorganik", radius: 100, gen: true },
+        { id: "a11", n: "Monumen Gedung Sate Emas", r: "mythic", c: "collector", type: "anorganik", radius: 130, gen: true }
+      ],
+      b3: [
+        { id: "b1", n: "Tempat Sampah Pilah Estetik", r: "common", c: "deco", s: "bin" },
+        { id: "b2", n: "Pipa Dekorasi Kota", r: "common", c: "deco", s: "pipe" },
+        { id: "b3", n: "Tangki Air Industri", r: "common", c: "deco", s: "tank" },
+        { id: "b4", n: "Lampu Jalan Antik", r: "common", c: "deco", s: "lamp" },
+        { id: "b5", n: "Batu Hias Taman", r: "uncommon", c: "deco", s: "rock" },
+        { id: "b6", n: "Pohon Rindang Cibeunying", r: "uncommon", c: "deco", s: "tree" },
+        { id: "b7", n: "Sepatu Lari Siliwangi", r: "rare", c: "buff", slot: "speed", d: "+35% kecepatan gerak" },
+        { id: "b8", n: "Sarung Tangan Magnet", r: "rare", c: "buff", slot: "magnet", d: "Radius ambil sampah lebih luas" },
+        { id: "b9", n: "Tas Kompresi Cikapundung", r: "epic", c: "buff", slot: "extra", d: "25% peluang +1 sampah ekstra" },
+        { id: "b10", n: "Sensor Penetral B3", r: "legend", c: "collector", type: "b3", radius: 100, gen: true },
+        { id: "b11", n: "Mecha-Guardian Cikapundung", r: "mythic", c: "collector", type: "b3", radius: 130, gen: true }
+      ]
+    }
+  };
+
+  // src/data/items.js
+  var RARITY = gacha_default.rarity;
+  var CATEGORIES = gacha_default.categories;
+  var GACHA_POOL = gacha_default.pool;
+  function allItems() {
+    return Object.values(GACHA_POOL).flat();
+  }
+  function findItem(id) {
+    return allItems().find((i) => i.id === id);
+  }
+
+  // src/data/skills.js
+  var XP_PER_PICKUP = 25;
+  var BASE_COMBO_SECONDS = 5.5;
+  var SKILLS = {
+    speed: {
+      name: "Langkah Gesit",
+      description: "Kecepatan bergerak +4% per rank.",
+      maxRank: 5
+    },
+    magnet: {
+      name: "Magnet Sampah",
+      description: "Jangkauan pungut otomatis +10 px per rank.",
+      maxRank: 5
+    },
+    combo: {
+      name: "Rantai Pemilah",
+      description: "Waktu untuk menjaga combo +0,7 detik per rank.",
+      maxRank: 5
+    }
+  };
+  function xpToNextLevel(level) {
+    return 100 + Math.max(0, level - 1) * 50;
+  }
+
+  // src/systems/progression.js
+  function awardXP(amount) {
+    if (!Number.isFinite(amount) || amount <= 0) return 0;
+    const progression = PLAYER_STATE.progression;
+    progression.xp += amount;
+    let levelsGained = 0;
+    while (progression.xp >= xpToNextLevel(progression.level)) {
+      progression.xp -= xpToNextLevel(progression.level);
+      progression.level++;
+      progression.skillPoints++;
+      levelsGained++;
+    }
+    return levelsGained;
+  }
+  function upgradeSkill(id) {
+    const definition = SKILLS[id];
+    if (!definition || PLAYER_STATE.progression.skillPoints < 1) return false;
+    if (PLAYER_STATE.progression.skills[id] >= definition.maxRank) return false;
+    PLAYER_STATE.progression.skills[id]++;
+    PLAYER_STATE.progression.skillPoints--;
+    return true;
+  }
+
+  // src/systems/ui.js
+  var $ = (id) => document.getElementById(id);
+  var pullHandler = null;
+  var activeDialogue = null;
+  var lastComboCount = -1;
+  var lastComboPercent = -1;
+  function setPullHandler(fn) {
+    pullHandler = fn;
+  }
+  function anyPanelOpen() {
+    return activeDialogue !== null || [...document.querySelectorAll(".panel")].some((p) => p.classList.contains("show"));
+  }
+  function closeAll() {
+    document.querySelectorAll(".panel").forEach((p) => p.classList.remove("show"));
+    closeDialogue();
+  }
+  function isDialogueOpen() {
+    return activeDialogue !== null;
+  }
+  function showDialogue(name, lines) {
+    activeDialogue = { name, lines, index: 0 };
+    $("dialogue-name").textContent = name;
+    $("dialogue-text").textContent = lines[0];
+    $("dialogue").classList.add("show");
+  }
+  function advanceDialogue() {
+    if (!activeDialogue) return;
+    activeDialogue.index++;
+    if (activeDialogue.index >= activeDialogue.lines.length) {
+      closeDialogue();
+      return;
+    }
+    $("dialogue-text").textContent = activeDialogue.lines[activeDialogue.index];
+  }
+  function closeDialogue() {
+    activeDialogue = null;
+    $("dialogue").classList.remove("show");
+  }
+  function setPrompt(text) {
+    const el = $("prompt");
+    if (!text) {
+      el.style.display = "none";
+      return;
+    }
+    el.style.display = "block";
+    el.textContent = text;
+  }
+  function toast(msg) {
+    const t = document.createElement("div");
+    t.className = "tst";
+    t.textContent = msg;
+    $("toast").appendChild(t);
+    setTimeout(() => t.remove(), 1900);
+  }
+  function updateHUD() {
+    $("c-organik").textContent = PLAYER_STATE.stock.organik;
+    $("c-anorganik").textContent = PLAYER_STATE.stock.anorganik;
+    $("c-b3").textContent = PLAYER_STATE.stock.b3;
+    const m = Object.values(PLAYER_STATE.mythics).filter(Boolean).length;
+    $("c-mythic").textContent = m + "/3";
+    updateLevelHUD();
+    if ($("panel-inv").classList.contains("show")) renderInv();
+    if ($("panel-skills").classList.contains("show")) renderSkills();
+  }
+  function updateLevelHUD() {
+    const { level, xp } = PLAYER_STATE.progression;
+    const next = xpToNextLevel(level);
+    $("level-value").textContent = level;
+    $("level-xp").textContent = xp;
+    $("level-next").textContent = next;
+    $("level-fill").style.width = Math.min(100, xp / next * 100) + "%";
+  }
+  function updateComboHUD(count, progress) {
+    const meter = $("combo-meter");
+    if (!meter) return;
+    const active = count > 0;
+    meter.classList.toggle("active", active);
+    if (!active) {
+      lastComboCount = 0;
+      lastComboPercent = 0;
+      return;
+    }
+    const percent = Math.max(0, Math.min(100, Math.round(progress * 100)));
+    if (lastComboCount !== count) {
+      $("combo-value").textContent = "x" + count;
+      lastComboCount = count;
+    }
+    if (lastComboPercent !== percent) {
+      $("combo-fill").style.width = percent + "%";
+      lastComboPercent = percent;
+    }
+  }
+  function renderInv() {
+    const body = $("inv-body");
+    const buffs = PLAYER_STATE.inventory.map(findItem).filter((i) => i && i.c === "buff");
+    const cols = PLAYER_STATE.collectors.map((c) => ({ ...findItem(c.id), ...c })).filter(Boolean);
+    const decos = PLAYER_STATE.decor.map(findItem).filter(Boolean);
+    let h = '<h3 style="color:#bcd0f5;font-size:11px;margin:0 0 6px">BUFF (dapat di-equip)</h3>';
+    h += buffs.length ? "" : '<p style="color:#7d8aa8">Belum ada.</p>';
+    for (const b of buffs) {
+      const on = PLAYER_STATE.equipped[b.slot] === b.id;
+      h += `<div class="itemrow"><div class="nm">${b.n}<small>${b.d}</small></div>
+      <button class="equip ${on ? "on" : ""}" data-eq="${b.slot}" data-id="${b.id}">${on ? "AKTIF" : "PAKAI"}</button></div>`;
+    }
+    h += '<h3 style="color:#bcd0f5;font-size:11px;margin:12px 0 6px">PENGUMPUL OTOMATIS</h3>';
+    h += cols.length ? "" : '<p style="color:#7d8aa8">Belum ada.</p>';
+    for (const c of cols) {
+      const col = RARITY[c.rarity].color;
+      h += `<div class="itemrow"><div class="nm">${c.n}<small>Radius ${c.radius}px${c.gen ? " - +1 tiap 8s" : ""}</small></div>
+      <span class="tag" style="color:${col};border-color:${col}">${RARITY[c.rarity].name}</span></div>`;
+    }
+    h += '<h3 style="color:#bcd0f5;font-size:11px;margin:12px 0 6px">PAJANGAN TERPASANG</h3>';
+    h += decos.length ? "" : '<p style="color:#7d8aa8">Belum ada.</p>';
+    const uniq = {};
+    decos.forEach((d) => {
+      uniq[d.n] = (uniq[d.n] || 0) + 1;
+    });
+    for (const n in uniq) h += `<div class="itemrow"><div class="nm">${n} <small>x${uniq[n]}</small></div></div>`;
+    body.innerHTML = h;
+    body.querySelectorAll("[data-eq]").forEach((btn) => {
+      btn.onclick = () => {
+        const s = btn.dataset.eq, id = btn.dataset.id;
+        PLAYER_STATE.equipped[s] = PLAYER_STATE.equipped[s] === id ? null : id;
+        renderInv();
+        updateHUD();
+      };
+    });
+  }
+  function renderSkills() {
+    const progression = PLAYER_STATE.progression;
+    $("skill-summary").innerHTML = `<strong>Level ${progression.level}</strong><span>${progression.xp}/${xpToNextLevel(progression.level)} XP</span><b>${progression.skillPoints} poin skill tersedia</b>`;
+    $("skill-list").innerHTML = Object.entries(SKILLS).map(([id, skill]) => {
+      const rank = progression.skills[id];
+      const maxed = rank >= skill.maxRank;
+      return `<article class="skill-card">
+      <div class="skill-copy">
+        <h3>${skill.name}</h3>
+        <p>${skill.description}</p>
+        <small>RANK ${rank}/${skill.maxRank}</small>
+        <div class="skill-ranks">${Array.from({ length: skill.maxRank }, (_, i) => `<i class="${i < rank ? "filled" : ""}"></i>`).join("")}</div>
+      </div>
+      <button class="skill-up" data-skill="${id}" ${maxed || progression.skillPoints < 1 ? "disabled" : ""}>
+        ${maxed ? "MAKS" : "TINGKATKAN"}
+      </button>
+    </article>`;
+    }).join("");
+    $("skill-list").querySelectorAll("[data-skill]").forEach((button) => {
+      button.onclick = () => {
+        if (!upgradeSkill(button.dataset.skill)) return;
+        const skill = SKILLS[button.dataset.skill];
+        toast(`${skill.name} meningkat ke rank ${PLAYER_STATE.progression.skills[button.dataset.skill]}.`);
+        updateHUD();
+      };
+    });
+  }
+  function renderMapGrid() {
+    const g = $("map-grid");
+    g.innerHTML = "";
+    for (const id in maps_default) {
+      const m = maps_default[id];
+      const b = document.createElement("button");
+      b.textContent = m.name;
+      if (id === PLAYER_STATE.map) b.classList.add("here");
+      b.onclick = () => {
+        closeAll();
+        travelHandler && travelHandler(id);
+      };
+      g.appendChild(b);
+    }
+  }
+  var travelHandler = null;
+  function setTravelHandler(fn) {
+    travelHandler = fn;
+  }
+  function renderResult(list) {
+    const box = $("gacha-result");
+    box.innerHTML = "";
+    for (const it of list) {
+      const d = document.createElement("div");
+      d.className = "card";
+      d.style.borderColor = RARITY[it.r].color;
+      d.style.boxShadow = `0 0 12px ${RARITY[it.r].color}55`;
+      d.innerHTML = `<div class="rc" style="color:${RARITY[it.r].color}">${RARITY[it.r].name}</div>
+      <div class="cn">${it.n}</div>
+      <div class="rc" style="color:#7d8aa8;margin-top:4px">${CATEGORIES[it.c]}</div>`;
+      box.appendChild(d);
+    }
+  }
+  function showWin(stats) {
+    $("win-stats").textContent = `Total sampah terpilah: ${stats.picked} - Total tarikan gacha: ${stats.pulls}`;
+    $("win").classList.add("show");
+  }
+  function bindUI() {
+    $("btn-inv").onclick = () => {
+      renderInv();
+      $("panel-inv").classList.add("show");
+    };
+    $("btn-skills").onclick = () => {
+      renderSkills();
+      $("panel-skills").classList.add("show");
+    };
+    $("btn-map").onclick = () => {
+      renderMapGrid();
+      $("panel-map").classList.add("show");
+    };
+    document.querySelectorAll("[data-close]").forEach((b) => {
+      b.onclick = closeAll;
+    });
+    $("dialogue-next").onclick = advanceDialogue;
+    $("pull1").onclick = () => pullHandler && pullHandler(1);
+    $("pull10").onclick = () => pullHandler && pullHandler(10);
+    $("btn-roam").onclick = () => {
+      PLAYER_STATE.freeRoam = true;
+      $("win").classList.remove("show");
+    };
+  }
+
+  // src/systems/economy.js
+  function gain(type, n) {
+    PLAYER_STATE.stock[type] += n;
+    PLAYER_STATE.stats.picked += n;
+    const mission = PLAYER_STATE.missions.starterWaste;
+    if (!mission.rewarded && PLAYER_STATE.stats.picked >= mission.goal) {
+      mission.completed = true;
+      mission.rewarded = true;
+      PLAYER_STATE.stock.organik += 3;
+      toast("Misi selesai! Bonus +3 sampah organik.");
+    }
+    updateHUD();
+  }
+
+  // src/render/effects.js
+  var particles = [];
+  var floats = [];
+  function burst(x, y, color, n) {
+    for (let i = 0; i < n; i++)
+      particles.push({ x, y, vx: rnd(-70, 70), vy: rnd(-110, -20), life: 0.55, c: color, s: rndi(1, 3) });
+  }
+  function floatText(x, y, text, color) {
+    floats.push({ x, y, text, c: color, life: 1 });
+  }
+  function updateEffects(dt) {
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.life -= dt;
+      if (p.life <= 0) {
+        particles.splice(i, 1);
+        continue;
+      }
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 340 * dt;
+    }
+    for (let i = floats.length - 1; i >= 0; i--) {
+      const f = floats[i];
+      f.life -= dt * 0.9;
+      f.y -= 26 * dt;
+      if (f.life <= 0) floats.splice(i, 1);
+    }
+    PLAYER_STATE.shake = Math.max(0, PLAYER_STATE.shake - GAME_CONFIG.SHAKE_DECAY * dt * 3);
+  }
+
+  // src/core/audio.js
+  var actx = null;
+  var PRESET = {
+    pick: [880, 1320, 0.09, "square"],
+    gacha: [440, 660, 0.12, "triangle"],
+    legend: [523, 1046, 0.28, "triangle"],
+    mythic: [392, 1568, 0.5, "triangle"]
+  };
+  function sfx(kind) {
+    try {
+      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      const [f0, f1, dur, type] = PRESET[kind] || PRESET.gacha;
+      const o = actx.createOscillator();
+      const g = actx.createGain();
+      o.connect(g);
+      g.connect(actx.destination);
+      const t = actx.currentTime;
+      o.type = type;
+      o.frequency.setValueAtTime(f0, t);
+      o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      g.gain.setValueAtTime(0.06, t);
+      g.gain.exponentialRampToValueAtTime(1e-4, t + dur);
+      o.start(t);
+      o.stop(t + dur + 0.02);
+    } catch (e) {
+    }
+  }
+
+  // src/systems/player.js
+  function speedMul() {
+    const skillBonus = PLAYER_STATE.progression.skills.speed * 0.04;
+    return (1 + (PLAYER_STATE.equipped.speed ? 0.35 : 0) + skillBonus) * DEBUG.speed;
+  }
+  function collectorRadius(type) {
+    let r = GAME_CONFIG.MAGNET_BASE + PLAYER_STATE.progression.skills.magnet * 10;
+    for (const c of PLAYER_STATE.collectors) if (c.type === type) r = Math.max(r, c.radius);
+    if (PLAYER_STATE.equipped.magnet) r = Math.max(r, GAME_CONFIG.MAGNET_BASE + 42);
+    return r;
+  }
+  function pickupTrash(map, idx) {
+    const tr = map.trash[idx];
+    if (!tr) return;
+    map.trash.splice(idx, 1);
+    const combo = PLAYER_STATE.combo;
+    combo.count = combo.timeLeft > 0 ? combo.count + 1 : 1;
+    combo.timeLeft = BASE_COMBO_SECONDS + PLAYER_STATE.progression.skills.combo * 0.7;
+    const extra = PLAYER_STATE.equipped.extra && Math.random() < GAME_CONFIG.EXTRA_CHANCE;
+    const amt = 1 + (extra ? 1 : 0);
+    gain(tr.type, amt);
+    const levelsGained = awardXP(XP_PER_PICKUP);
+    if (levelsGained > 0) {
+      toast(`Level ${PLAYER_STATE.progression.level}! +${levelsGained} poin skill.`);
+      updateHUD();
+    }
+    const col = tr.type === "organik" ? "#8fe45a" : tr.type === "anorganik" ? "#6fd0ff" : "#ffe14d";
+    burst(tr.x, tr.y, col, 10);
+    floatText(tr.x, tr.y - 10, `+${amt} ${tr.type.toUpperCase()}`, col);
+    if (combo.count >= 5 && combo.count % 5 === 0) {
+      PLAYER_STATE.stock[tr.type]++;
+      updateHUD();
+      burst(tr.x, tr.y - 8, "#ffe17b", 14);
+      floatText(tr.x, tr.y - 28, "COMBO BONUS +1", "#ffe17b");
+      toast(`Combo x${combo.count}! Bonus +1 ${tr.type}.`);
+    }
+    updateComboHUD(combo.count, combo.timeLeft / (BASE_COMBO_SECONDS + PLAYER_STATE.progression.skills.combo * 0.7));
+    sfx("pick");
+  }
+  function updatePlayer(dt) {
+    const map = maps_default[PLAYER_STATE.map];
+    const slowZone = (map.slowZones || []).find((zone) => PLAYER_STATE.x >= zone.x * T && PLAYER_STATE.x < (zone.x + zone.w) * T && PLAYER_STATE.y >= zone.y * T && PLAYER_STATE.y < (zone.y + zone.h) * T);
+    const sp = GAME_CONFIG.SPEED * speedMul() * (slowZone ? slowZone.speed : 1);
+    let vx = 0, vy = 0;
+    if (keys.has("a") || keys.has("arrowleft")) vx--;
+    if (keys.has("d") || keys.has("arrowright")) vx++;
+    if (keys.has("w") || keys.has("arrowup")) vy--;
+    if (keys.has("s") || keys.has("arrowdown")) vy++;
+    PLAYER_STATE.moving = !!(vx || vy);
+    if (vx && vy) {
+      vx *= 0.7071;
+      vy *= 0.7071;
+    }
+    if (vx < 0) PLAYER_STATE.dir = "left";
+    else if (vx > 0) PLAYER_STATE.dir = "right";
+    else if (vy < 0) PLAYER_STATE.dir = "up";
+    else if (vy > 0) PLAYER_STATE.dir = "down";
+    const hw = 7, hh = 9;
+    const free = (nx2, ny2) => {
+      const l = nx2 - hw, r = nx2 + hw, tp = ny2 - hh, bt = ny2;
+      for (let ty = Math.floor(tp / T); ty <= Math.floor((bt - 1) / T); ty++)
+        for (let tx = Math.floor(l / T); tx <= Math.floor((r - 1) / T); tx++)
+          if (solid(map, tx, ty)) return false;
+      return true;
+    };
+    const nx = PLAYER_STATE.x + vx * sp * dt;
+    if (free(nx, PLAYER_STATE.y)) PLAYER_STATE.x = clamp(nx, hw, map.w * T - hw);
+    const ny = PLAYER_STATE.y + vy * sp * dt;
+    if (free(PLAYER_STATE.x, ny)) PLAYER_STATE.y = clamp(ny, hh, map.h * T);
+    if (PLAYER_STATE.moving) {
+      PLAYER_STATE.animT += dt;
+      if (PLAYER_STATE.animT > 0.13) {
+        PLAYER_STATE.animT = 0;
+        PLAYER_STATE.frame ^= 1;
+      }
+    } else {
+      PLAYER_STATE.frame = 0;
+      PLAYER_STATE.animT = 0;
+    }
+  }
+  function updateAutoPick(map, dt) {
+    const combo = PLAYER_STATE.combo;
+    if (combo.timeLeft > 0) {
+      combo.timeLeft = Math.max(0, combo.timeLeft - dt);
+      if (combo.timeLeft === 0) combo.count = 0;
+      updateComboHUD(combo.count, combo.timeLeft / (BASE_COMBO_SECONDS + PLAYER_STATE.progression.skills.combo * 0.7));
+    }
+    if (map.kind !== "zone") return;
+    for (const type of ["organik", "anorganik", "b3"]) {
+      const r = collectorRadius(type);
+      for (let i = map.trash.length - 1; i >= 0; i--) {
+        const tr = map.trash[i];
+        if (tr.type !== type) continue;
+        if (dist(tr.x, tr.y, PLAYER_STATE.x, PLAYER_STATE.y) < r) pickupTrash(map, i);
+      }
+    }
+    for (const type of ["organik", "anorganik", "b3"]) {
+      if (!PLAYER_STATE.collectors.some((c) => c.gen && c.type === type)) continue;
+      PLAYER_STATE.genTimer[type] += dt;
+      if (PLAYER_STATE.genTimer[type] >= GAME_CONFIG.MYTHIC_TICK) {
+        PLAYER_STATE.genTimer[type] = 0;
+        gain(type, 1);
+        floatText(PLAYER_STATE.x, PLAYER_STATE.y - 46, `+1 ${type.toUpperCase()}`, "#ff4d6d");
+        burst(PLAYER_STATE.x, PLAYER_STATE.y - 24, "#ff4d6d", 8);
+      }
+    }
+  }
+
+  // src/systems/gacha.js
+  var MACHINE_MAP = {
+    organik: "fac_organik",
+    anorganik: "fac_anorganik",
+    b3: "fac_b3"
+  };
+  function rollRarity(theme) {
+    if (PLAYER_STATE.pity[theme] >= GAME_CONFIG.PITY_LIMIT - 1) return "mythic";
+    let total = 0;
+    for (const k in RARITY) total += RARITY[k].w;
+    let r = Math.random() * total;
+    for (const k in RARITY) {
+      r -= RARITY[k].w;
+      if (r <= 0) return k;
+    }
+    return "common";
+  }
+  function applyItem(item) {
+    if (item.c === "deco") {
+      PLAYER_STATE.decor.push(item.id);
+    } else if (item.c === "buff") {
+      PLAYER_STATE.inventory.push(item.id);
+      if (!PLAYER_STATE.equipped[item.slot]) PLAYER_STATE.equipped[item.slot] = item.id;
+    } else {
+      PLAYER_STATE.inventory.push(item.id);
+      PLAYER_STATE.collectors.push({
+        id: item.id,
+        type: item.type,
+        rarity: item.r,
+        radius: item.radius,
+        gen: !!item.gen
+      });
+      if (item.r === "mythic") PLAYER_STATE.mythics[item.type] = true;
+    }
+  }
+  function openGacha(theme) {
+    PLAYER_STATE.gachaTheme = theme;
+    document.getElementById("gacha-title").textContent = maps_default[MACHINE_MAP[theme]].name.toUpperCase();
+    refreshGacha();
+    document.getElementById("panel-gacha").classList.add("show");
+  }
+  function refreshGacha() {
+    const t = PLAYER_STATE.gachaTheme;
+    if (!t) return;
+    const stock = PLAYER_STATE.stock[t];
+    const pity = PLAYER_STATE.pity[t];
+    document.getElementById("gacha-info").innerHTML = `Sampah <b>${t.toUpperCase()}</b> dimiliki: <b>${stock}</b> / 3 per tarikan<br>Pity Mythic: <b>${pity}/${GAME_CONFIG.PITY_LIMIT}</b> - dijamin pada tarikan ke-${GAME_CONFIG.PITY_LIMIT}.`;
+    document.getElementById("pull1").disabled = stock < 3;
+    document.getElementById("pull10").disabled = stock < 30;
+  }
+  function doPull(times) {
+    const t = PLAYER_STATE.gachaTheme;
+    if (!t || PLAYER_STATE.stock[t] < times * 3) return;
+    if (!DEBUG.infiniteStock) PLAYER_STATE.stock[t] -= times * 3;
+    const out = [];
+    for (let i = 0; i < times; i++) {
+      const rar = rollRarity(t);
+      PLAYER_STATE.pity[t] = rar === "mythic" ? 0 : PLAYER_STATE.pity[t] + 1;
+      const pool = GACHA_POOL[t].filter((it) => it.r === rar);
+      const item = pick(pool);
+      out.push(item);
+      applyItem(item);
+      PLAYER_STATE.stats.pulls++;
+    }
+    const hasMythic = out.some((o) => o.r === "mythic");
+    const hasLegend = out.some((o) => o.r === "legend");
+    sfx(hasMythic ? "mythic" : hasLegend ? "legend" : "gacha");
+    if (hasMythic) PLAYER_STATE.shake = 11;
+    else if (hasLegend) PLAYER_STATE.shake = 6;
+    renderResult(out);
+    updateHUD();
+    refreshGacha();
+    checkWin();
+  }
+  function checkWin() {
+    if (PLAYER_STATE.won) return;
+    const m = PLAYER_STATE.mythics;
+    if (m.organik && m.anorganik && m.b3) {
+      PLAYER_STATE.won = true;
+      showWin(PLAYER_STATE.stats);
+      sfx("mythic");
+    }
+  }
+
+  // src/data/npc-dialogues.js
+  var NPC_DIALOGUES = {
+    raka: [
+      "Wilujeng sumping! Saya Kang Raka, pemandu Kang Pisman.",
+      "Gunakan WASD atau tombol panah untuk bergerak. Dekati sampah lalu tekan E untuk memilahnya.",
+      "Bawa 3 sampah sejenis ke pabrik yang sesuai, lalu tekan E di mesin gacha."
+    ],
+    sari: [
+      "Halo, saya Teh Sari. Kang Pisman berarti Kurangi, Pisahkan, dan Manfaatkan sampah.",
+      "Memilah dari rumah membantu mengurangi sampah yang berakhir di sungai dan tempat pembuangan.",
+      "Organik dapat diolah menjadi kompos, sedangkan anorganik dapat digunakan kembali atau didaur ulang."
+    ],
+    budi: [
+      "Saya Pak Budi. Mari mulai dengan misi sederhana: kumpulkan 5 sampah dari lokasi mana saja.",
+      "Kalau misi selesai, saya berikan bonus 3 sampah organik untuk percobaan gacha pertamamu."
+    ],
+    farmer: [
+      "Sisa pakan dan jerami bisa dipilah sebagai sampah organik.",
+      "Jaga kandang tetap bersih agar lingkungan ternak sehat."
+    ],
+    restaurant: [
+      "Sisa makanan dan daun pisang termasuk sampah organik.",
+      "Pisahkan sisa makanan dari gelas dan kemasan sebelum dibuang."
+    ],
+    gardener: [
+      "Daun gugur dan ranting dari taman dapat diolah menjadi kompos.",
+      "Jangan biarkan sampah menyumbat saluran air taman."
+    ],
+    ranger: [
+      "Serasah dan ranting hutan kembali menjadi unsur hara jika dikelola dengan baik.",
+      "Bawa kembali kemasan yang kamu bawa ke hutan dan pilah sesuai jenisnya."
+    ],
+    tourist: [
+      "Gelas kopi plastik dan kemasan jajanan jangan ditinggalkan di trotoar.",
+      "Braga akan lebih nyaman jika semua pengunjung memilah sampahnya."
+    ],
+    teacher: [
+      "Botol minuman dan bungkus jajanan bisa dipilah sebelum masuk tempat sampah.",
+      "Kebiasaan kecil di sekolah membantu menjaga Bandung tetap bersih."
+    ],
+    worker: [
+      "Kertas bekas dapat didaur ulang jika tidak tercampur sisa makanan.",
+      "Kurangi cetakan yang tidak diperlukan dan gunakan kembali kertas yang masih layak."
+    ],
+    medic: [
+      "Kemasan obat dan limbah medis harus dipisahkan dari sampah biasa.",
+      "Limbah B3 perlu ditangani dengan aman oleh fasilitas yang sesuai."
+    ],
+    engineer: [
+      "Aki dan kaleng bahan kimia termasuk limbah B3.",
+      "Jangan membuang cairan industri ke tanah atau saluran air."
+    ]
+  };
+
+  // src/systems/npc.js
+  function talkTo(npc) {
+    let lines = NPC_DIALOGUES[npc.dialogue];
+    if (npc.dialogue === "budi" && PLAYER_STATE.missions.starterWaste.rewarded) {
+      lines = [
+        "Terima kasih sudah memilah 5 sampah! Bonus 3 sampah organik sudah masuk ke koleksimu.",
+        "Teruskan kebiasaan memilah sampah agar lingkungan Bandung tetap bersih."
+      ];
+    } else if (npc.dialogue === "budi") {
+      const goal = PLAYER_STATE.missions.starterWaste.goal;
+      const progress = Math.min(PLAYER_STATE.stats.picked, goal);
+      lines = [
+        NPC_DIALOGUES.budi[0],
+        `Progress misi: ${progress}/${goal}. Hadiahmu adalah 3 sampah organik.`
+      ];
+    }
+    if (!lines) return;
+    showDialogue(npc.name, lines);
+  }
+
+  // src/systems/interaction.js
+  function updateInteract(map) {
+    RUNTIME.nearest = null;
+    let best = GAME_CONFIG.PICK_RANGE;
+    map.trash.forEach((tr, i) => {
+      const d = dist(tr.x, tr.y, PLAYER_STATE.x, PLAYER_STATE.y);
+      if (d < best) {
+        best = d;
+        RUNTIME.nearest = { kind: "trash", map, idx: i };
+      }
+    });
+    for (const npc of map.npcs || []) {
+      const d = dist(npc.x * T + T / 2, (npc.y + 1) * T, PLAYER_STATE.x, PLAYER_STATE.y);
+      if (d < best) {
+        best = d;
+        RUNTIME.nearest = { kind: "npc", npc };
+      }
+    }
+    for (const p of map.portals) {
+      const d = dist(p.x * T + T / 2, p.y * T + T / 2, PLAYER_STATE.x, PLAYER_STATE.y);
+      if (d < best) {
+        best = d;
+        RUNTIME.nearest = { kind: "portal", to: p.to };
+      }
+    }
+    if (map.machine) {
+      const mx = map.machine.tx * T + T;
+      const my = map.machine.ty * T + 2 * T;
+      const d = dist(mx, my, PLAYER_STATE.x, PLAYER_STATE.y);
+      if (d < best + 18) RUNTIME.nearest = { kind: "machine", theme: map.machine.theme };
+    }
+    if (anyPanelOpen()) {
+      setPrompt(null);
+      return;
+    }
+    const n = RUNTIME.nearest;
+    if (!n) {
+      setPrompt(null);
+      return;
+    }
+    setPrompt(
+      n.kind === "trash" ? "[E] Pungut sampah" : n.kind === "portal" ? "[E] Masuk portal" : n.kind === "npc" ? "[E] Bicara dengan " + n.npc.name : "[E] Putar mesin gacha"
+    );
+  }
+  function interact() {
+    if (RUNTIME.transitioning > 0 || !RUNTIME.nearest) return;
+    const n = RUNTIME.nearest;
+    if (n.kind === "trash") {
+      pickupTrash(n.map, n.idx);
+      RUNTIME.nearest = null;
+    } else if (n.kind === "portal") travel(n.to);
+    else if (n.kind === "npc") talkTo(n.npc);
+    else if (n.kind === "machine") openGacha(n.theme);
+  }
+  function travel(id) {
+    if (RUNTIME.transitioning > 0) return;
+    RUNTIME.transitioning = 1;
+    setTimeout(() => {
+      const map = maps_default[id];
+      if (!map) {
+        RUNTIME.transitioning = 0;
+        return;
+      }
+      PLAYER_STATE.map = id;
+      initMap(map);
+      const spawn = getMapSpawn(map);
+      PLAYER_STATE.x = spawn.x;
+      PLAYER_STATE.y = spawn.y;
+      PLAYER_STATE.shake = 4;
+      RUNTIME.transitioning = 0;
+      toast("Tiba di " + map.name);
+    }, 220);
+  }
+
+  // src/render/tiles.js
+  var FLOOR_CACHE = /* @__PURE__ */ new Map();
+  var NATURAL_TEXTURES = /* @__PURE__ */ new Set(["grass", "plaza", "park", "farm", "forest"]);
+  function shadeTile(g, tx, ty, material) {
+    const x = tx * 16;
+    const y = ty * 16;
+    const natural = NATURAL_TEXTURES.has(material);
+    const marks = natural ? 7 : 13;
+    for (let i = 0; i < marks; i++) {
+      const n = hash2(tx * 29 + i * 17 + 401, ty * 31 + i * 11 + 701);
+      const px = x + 2 + Math.floor(hash2(tx * 19 + i + 83, ty * 23 + i + 47) * 12);
+      const py = y + 2 + Math.floor(hash2(tx * 17 + i + 31, ty * 13 + i + 97) * 12);
+      const highlight = py < y + 8;
+      const alpha = natural ? highlight ? ".15" : ".13" : highlight ? ".21" : ".18";
+      g.fillStyle = highlight ? `rgba(255,255,255,${alpha})` : `rgba(0,0,0,${alpha})`;
+      g.fillRect(px, py, n > 0.88 ? 2 : 1, 1);
+    }
+  }
+  var TILE_FNS = {
+    grass(g, tx, ty) {
+      g.fillStyle = "#4b7a37";
+      g.fillRect(tx * 16, ty * 16, 16, 16);
+      for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) {
+        const n = hash2(tx * 16 + i, ty * 16 + j);
+        if (n > 0.8) {
+          g.fillStyle = "#5d9245";
+          g.fillRect(tx * 16 + i, ty * 16 + j, 1, 1);
+        } else if (n > 0.96) {
+          g.fillStyle = "#6ba84f";
+          g.fillRect(tx * 16 + i, ty * 16 + j, 1, 2);
+        }
+      }
+    },
+    dirt(g, tx, ty) {
+      g.fillStyle = "#8a6a48";
+      g.fillRect(tx * 16, ty * 16, 16, 16);
+      for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) {
+        const n = hash2(tx * 16 + i + 99, ty * 16 + j);
+        if (n > 0.78) {
+          g.fillStyle = "#9c7a55";
+          g.fillRect(tx * 16 + i, ty * 16 + j, 1, 1);
+        } else if (n > 0.94) {
+          g.fillStyle = "#6f5238";
+          g.fillRect(tx * 16 + i, ty * 16 + j, 1, 1);
+        }
+      }
+    },
+    stone(g, tx, ty) {
+      g.fillStyle = "#8b8b96";
+      g.fillRect(tx * 16, ty * 16, 16, 16);
+      g.fillStyle = "#75757f";
+      for (let r = 0; r < 4; r++) {
+        const y = ty * 16 + r * 4;
+        g.fillRect(tx * 16, y, 16, 1);
+        const off = r % 2 ? 4 : 0;
+        g.fillRect(tx * 16 + off, y, 1, 4);
+        g.fillRect(tx * 16 + off + 8, y, 1, 4);
+      }
+      for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++)
+        if (hash2(tx * 16 + i + 7, ty * 16 + j) > 0.9) {
+          g.fillStyle = "#9a9aa5";
+          g.fillRect(tx * 16 + i, ty * 16 + j, 1, 1);
+        }
+    },
+    ceramic(g, tx, ty) {
+      g.fillStyle = "#d9d0c1";
+      g.fillRect(tx * 16, ty * 16, 16, 16);
+      g.fillStyle = "#b7ac9b";
+      g.fillRect(tx * 16, ty * 16, 16, 1);
+      g.fillRect(tx * 16, ty * 16, 1, 16);
+      for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++)
+        if (hash2(tx * 16 + i + 31, ty * 16 + j) > 0.93) {
+          g.fillStyle = "#e8e0d3";
+          g.fillRect(tx * 16 + i, ty * 16 + j, 1, 1);
+        }
+    },
+    factory(g, tx, ty) {
+      g.fillStyle = "#474750";
+      g.fillRect(tx * 16, ty * 16, 16, 16);
+      g.fillStyle = "#5a5a66";
+      g.fillRect(tx * 16, ty * 16, 16, 1);
+      g.fillRect(tx * 16, ty * 16, 1, 16);
+      for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++)
+        if (hash2(tx * 16 + i + 53, ty * 16 + j) > 0.88) {
+          g.fillStyle = "#53535e";
+          g.fillRect(tx * 16 + i, ty * 16 + j, 1, 1);
+        }
+    },
+    plaza(g, tx, ty) {
+      TILE_FNS.grass(g, tx, ty);
+      if (hash2(tx, ty) > 0.82) {
+        const x = tx * 16 + 3 + Math.floor(hash2(tx + 5, ty) * 9);
+        const y = ty * 16 + 3 + Math.floor(hash2(tx, ty + 7) * 9);
+        g.fillStyle = "#f2d879";
+        g.fillRect(x, y, 1, 1);
+        g.fillStyle = "#e9a6b0";
+        g.fillRect(x + 1, y, 1, 1);
+      }
+    },
+    park(g, tx, ty) {
+      TILE_FNS.grass(g, tx, ty);
+      if (hash2(tx + 19, ty + 31) > 0.72) {
+        g.fillStyle = "#9fc56b";
+        g.fillRect(tx * 16 + 2, ty * 16 + 11, 1, 2);
+        g.fillRect(tx * 16 + 12, ty * 16 + 3, 1, 2);
+      }
+    },
+    farm(g, tx, ty) {
+      TILE_FNS.grass(g, tx, ty);
+      if (hash2(tx + 43, ty + 11) > 0.68) {
+        g.fillStyle = "#b19665";
+        g.fillRect(tx * 16 + 2, ty * 16 + 13, 3, 1);
+        g.fillStyle = "#d1b879";
+        g.fillRect(tx * 16 + 3, ty * 16 + 12, 1, 1);
+      }
+    },
+    forest(g, tx, ty) {
+      g.fillStyle = "#385c38";
+      g.fillRect(tx * 16, ty * 16, 16, 16);
+      for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) {
+        const n = hash2(tx * 16 + i + 71, ty * 16 + j + 29);
+        if (n > 0.82) {
+          g.fillStyle = "#4c7143";
+          g.fillRect(tx * 16 + i, ty * 16 + j, 1, 1);
+        } else if (n < 0.05) {
+          g.fillStyle = "#8c7953";
+          g.fillRect(tx * 16 + i, ty * 16 + j, 1, 1);
+        }
+      }
+    },
+    greenhouse(g, tx, ty) {
+      g.fillStyle = "#b8cdb0";
+      g.fillRect(tx * 16, ty * 16, 16, 16);
+      g.fillStyle = "#91aa88";
+      g.fillRect(tx * 16, ty * 16, 16, 1);
+      g.fillRect(tx * 16, ty * 16, 1, 16);
+      g.fillStyle = "#d5dfc4";
+      g.fillRect(tx * 16 + 2, ty * 16 + 3, 12, 1);
+      if (hash2(tx + 6, ty + 9) > 0.72) {
+        g.fillStyle = "#698f57";
+        g.fillRect(tx * 16 + 11, ty * 16 + 9, 2, 2);
+      }
+    },
+    studio(g, tx, ty) {
+      g.fillStyle = "#516a8d";
+      g.fillRect(tx * 16, ty * 16, 16, 16);
+      g.fillStyle = "#7795b4";
+      g.fillRect(tx * 16, ty * 16, 16, 1);
+      g.fillStyle = "#405875";
+      g.fillRect(tx * 16, ty * 16 + 8, 16, 1);
+      g.fillRect(tx * 16 + 8, ty * 16, 1, 16);
+      g.fillStyle = "#91b5c5";
+      g.fillRect(tx * 16 + 2, ty * 16 + 2, 1, 1);
+      g.fillRect(tx * 16 + 13, ty * 16 + 12, 1, 1);
+    },
+    reactor(g, tx, ty) {
+      g.fillStyle = "#292c3b";
+      g.fillRect(tx * 16, ty * 16, 16, 16);
+      g.fillStyle = "#41475a";
+      g.fillRect(tx * 16, ty * 16, 16, 1);
+      g.fillRect(tx * 16, ty * 16, 1, 16);
+      g.fillStyle = "#6e4a69";
+      g.fillRect(tx * 16 + 3, ty * 16 + 3, 10, 1);
+      if ((tx + ty) % 4 === 0) {
+        g.fillStyle = "#d3b447";
+        g.fillRect(tx * 16 + 12, ty * 16 + 11, 2, 1);
+      }
+    },
+    wood(g, tx, ty) {
+      const x = tx * 16, y = ty * 16;
+      g.fillStyle = "#805a3b";
+      g.fillRect(x, y, 16, 16);
+      g.fillStyle = "#a5764b";
+      g.fillRect(x, y + 1, 16, 6);
+      g.fillStyle = "#67462f";
+      g.fillRect(x, y + 7, 16, 1);
+      g.fillStyle = "#946a45";
+      g.fillRect(x, y + 8, 16, 7);
+      g.fillStyle = "#563d2c";
+      g.fillRect(x + ty % 2 * 8, y + 7, 1, 9);
+      g.fillStyle = "#bd9260";
+      g.fillRect(x + 3, y + 3, 3, 1);
+    },
+    braga(g, tx, ty) {
+      const x = tx * 16, y = ty * 16;
+      g.fillStyle = "#55575b";
+      g.fillRect(x, y, 16, 16);
+      g.fillStyle = "#626468";
+      g.fillRect(x + 1, y + 1, 14, 14);
+      g.fillStyle = "#484a4d";
+      g.fillRect(x + 7, y + 3, 1, 1);
+      if (hash2(tx + 3, ty + 17) > 0.68) {
+        g.fillStyle = "#737579";
+        g.fillRect(x + 3, y + 11, 2, 1);
+      }
+    },
+    school(g, tx, ty) {
+      const x = tx * 16, y = ty * 16;
+      g.fillStyle = "#b9a47e";
+      g.fillRect(x, y, 16, 16);
+      g.fillStyle = "#d5c293";
+      g.fillRect(x + 1, y + 1, 6, 6);
+      g.fillRect(x + 9, y + 9, 6, 6);
+      g.fillStyle = "#8f8067";
+      g.fillRect(x + 8, y, 1, 16);
+      g.fillRect(x, y + 8, 16, 1);
+    },
+    office(g, tx, ty) {
+      const x = tx * 16, y = ty * 16;
+      g.fillStyle = "#78634f";
+      g.fillRect(x, y, 16, 16);
+      g.fillStyle = "#987858";
+      g.fillRect(x + 1, y + 1, 14, 6);
+      g.fillStyle = "#604d40";
+      g.fillRect(x, y + 7, 16, 1);
+      g.fillStyle = "#896e52";
+      g.fillRect(x + 1, y + 8, 14, 7);
+      g.fillStyle = "#b18b5f";
+      g.fillRect(x + 4, y + 3, 4, 1);
+    },
+    hospital(g, tx, ty) {
+      const x = tx * 16, y = ty * 16;
+      g.fillStyle = "#b8cbd0";
+      g.fillRect(x, y, 16, 16);
+      g.fillStyle = "#d8e6e5";
+      g.fillRect(x + 1, y + 1, 14, 14);
+      g.fillStyle = "#9cafb5";
+      g.fillRect(x, y, 16, 1);
+      g.fillRect(x, y, 1, 16);
+      g.fillStyle = "#edf3eb";
+      g.fillRect(x + 2, y + 2, 3, 1);
+    },
+    industry(g, tx, ty) {
+      const x = tx * 16, y = ty * 16;
+      g.fillStyle = "#383b43";
+      g.fillRect(x, y, 16, 16);
+      g.fillStyle = "#52565f";
+      g.fillRect(x + 1, y + 1, 14, 14);
+      g.fillStyle = "#292d34";
+      g.fillRect(x + 1, y + 7, 14, 1);
+      g.fillRect(x + 7, y + 1, 1, 14);
+      if ((tx + ty) % 5 === 0) {
+        g.fillStyle = "#d1ad48";
+        g.fillRect(x + 11, y + 12, 3, 1);
+      }
+    },
+    wall(g, tx, ty, theme = "default") {
+      const x = tx * 16, y = ty * 16;
+      const palettes = {
+        default: ["#3b3f4d", "#4e5464", "#2c303b", "#606878"],
+        plaza: ["#594735", "#94734f", "#3f352b", "#c5a36d"],
+        greenhouse: ["#345342", "#5f8c67", "#233d35", "#9dc67a"],
+        studio: ["#354966", "#5b7390", "#263447", "#91b5c5"],
+        reactor: ["#3d3049", "#704866", "#282538", "#dc5fb5"],
+        farm: ["#563c2b", "#956a43", "#392d25", "#c18d5c"],
+        wood: ["#49372c", "#805a3b", "#302922", "#c08e5d"],
+        park: ["#35533b", "#567b4a", "#263d30", "#9bbc68"],
+        forest: ["#2f4934", "#49674a", "#22342c", "#849451"],
+        braga: ["#34363b", "#5a5d62", "#24272b", "#96999b"],
+        school: ["#594b3b", "#927c5f", "#3c352e", "#d2bd8b"],
+        office: ["#41424b", "#696779", "#2d303a", "#a8a4b8"],
+        hospital: ["#55636d", "#92a7ad", "#35444e", "#d6e5df"],
+        industry: ["#393a40", "#66615b", "#26282d", "#d5af49"]
+      };
+      const [base, top, shadow, trim] = palettes[theme] || palettes.default;
+      g.fillStyle = base;
+      g.fillRect(x, y, 16, 16);
+      g.fillStyle = top;
+      g.fillRect(x, y, 16, 4);
+      g.fillStyle = shadow;
+      g.fillRect(x, y + 13, 16, 3);
+      g.fillStyle = trim;
+      g.fillRect(x + 2, y + 5, 12, 1);
+      g.fillStyle = shadow;
+      g.fillRect(x + 7, y + 6, 2, 7);
+    }
+  };
+  function buildFloor(map) {
+    if (FLOOR_CACHE.has(map.id)) return FLOOR_CACHE.get(map.id);
+    const c = document.createElement("canvas");
+    c.width = map.w * 16;
+    c.height = map.h * 16;
+    const g = c.getContext("2d");
+    g.imageSmoothingEnabled = false;
+    const fn = TILE_FNS[map.floor] || TILE_FNS.grass;
+    for (let y = 0; y < map.h; y++) for (let x = 0; x < map.w; x++) {
+      fn(g, x, y);
+      shadeTile(g, x, y, map.floor);
+    }
+    for (const region of map.floorRegions || []) {
+      const regionFloor = TILE_FNS[region.floor] || fn;
+      for (let y = region.y; y < region.y + region.h; y++)
+        for (let x = region.x; x < region.x + region.w; x++)
+          if (x >= 0 && y >= 0 && x < map.w && y < map.h) {
+            regionFloor(g, x, y);
+            shadeTile(g, x, y, region.floor);
+          }
+    }
+    const pathFloor = TILE_FNS[map.pathFloor] || TILE_FNS.dirt;
+    for (const [x, y] of map.paths || []) {
+      if (x >= 0 && y >= 0 && x < map.w && y < map.h) {
+        pathFloor(g, x, y);
+        shadeTile(g, x, y, map.pathFloor || "dirt");
+      }
+    }
+    const wallFloor = TILE_FNS.wall;
+    for (const [wx, wy, ww, wh] of map.walls)
+      for (let y = wy; y < wy + wh; y++)
+        for (let x = wx; x < wx + ww; x++) {
+          wallFloor(g, x, y, map.wallTheme);
+          shadeTile(g, x, y, map.wallTheme);
+        }
+    FLOOR_CACHE.set(map.id, c);
+    return c;
+  }
+
+  // src/data/palette.js
+  var PALETTE = {
+    skin: { s: "#f2c49b", S: "#d9a074" },
+    hair: { h: "#3b2a1e", H: "#5a4030" },
+    cloth: { r: "#d9483b", R: "#a63328", b: "#2f4f7a", n: "#f2c94c" },
+    face: { e: "#ffffff", p: "#14161d", m: "#b5563f" },
+    shoe: { k: "#23242b" },
+    rarity: {
+      common: "#9aa6bd",
+      uncommon: "#5cd98a",
+      rare: "#4fa8ff",
+      epic: "#b06bff",
+      legend: "#ffb340",
+      mythic: "#ff4d6d"
+    }
+  };
+  var P_PLAYER = {
+    ...PALETTE.skin,
+    ...PALETTE.hair,
+    ...PALETTE.cloth,
+    ...PALETTE.face,
+    ...PALETTE.shoe
+  };
+
+  // src/data/sprites.js
+  var PIXEL_SPRITES = {};
+  PIXEL_SPRITES.player_down = { colors: P_PLAYER, rows: [
+    "................",
+    ".....hhhhhh.....",
+    "....hhhhhhhh....",
+    "....hnnnnnnh....",
+    "....hssssssh....",
+    "....hsepspesh...",
+    "....hssssssh....",
+    ".....hsmmssh....",
+    "....rrrrrrrr....",
+    "...rrrrrrrrrr...",
+    "...rRrrrrrrRr...",
+    "....ssssssss....",
+    "....bbbbbbbb....",
+    "....bbbbbbbb....",
+    ".....bb..bb.....",
+    "....kkk..kkk...."
+  ] };
+  PIXEL_SPRITES.player_up = { colors: P_PLAYER, rows: [
+    "................",
+    ".....hhhhhh.....",
+    "....hhhhhhhh....",
+    "....hnnnnnnh....",
+    "....hssssssh....",
+    "....hssssssh....",
+    "....hssssssh....",
+    ".....hssssh.....",
+    "....rrrrrrrr....",
+    "...rrrrrrrrrr...",
+    "...rRrrrrrrRr...",
+    "....ssssssss....",
+    "....bbbbbbbb....",
+    "....bbbbbbbb....",
+    ".....bb..bb.....",
+    "....kkk..kkk...."
+  ] };
+  PIXEL_SPRITES.player_left = { colors: P_PLAYER, rows: [
+    "................",
+    ".....hhhhh......",
+    "....hhhhhhh.....",
+    "....hnnnnhh.....",
+    "....hsssssh.....",
+    "....hsepssh.....",
+    "....hsspssh.....",
+    ".....hsssh......",
+    "....rrrrrr......",
+    "...rrrrrrrr.....",
+    "...rRrrrrRr.....",
+    "....ssssss......",
+    "....bbbbbb......",
+    "....bbbbbb......",
+    ".....bbbb.......",
+    "....kkkkk......."
+  ] };
+  PIXEL_SPRITES.npc_raka = {
+    colors: { ...P_PLAYER, r: "#c64435", R: "#8f2f28" },
+    rows: PIXEL_SPRITES.player_down.rows
+  };
+  PIXEL_SPRITES.npc_sari = {
+    colors: { ...P_PLAYER, r: "#7d56ad", R: "#563879", b: "#438e9b" },
+    rows: PIXEL_SPRITES.player_down.rows
+  };
+  PIXEL_SPRITES.npc_budi = {
+    colors: { ...P_PLAYER, r: "#4d8c50", R: "#32623a", b: "#514d78" },
+    rows: PIXEL_SPRITES.player_down.rows
+  };
+  PIXEL_SPRITES.cow = { colors: { k: "#25242a", w: "#eee9dc", K: "#56525a", p: "#d98282", h: "#e8d6a5" }, rows: [
+    "................",
+    "....hh....hh....",
+    "...hkk....kkh...",
+    "....wwwwwwww....",
+    "..kkwwwwwwwwkk..",
+    ".kwwKwwwwwwKwwk.",
+    ".kwwwwwwwwwwwwk.",
+    "kwwwwwwwwwwwwwwk",
+    "kwwwwwwwwwwwwwwk",
+    ".kwwwwwwwwwwwwk.",
+    "..kkwwwwwwwwkk..",
+    "....kwwppwwk....",
+    "....kkkkkkkk....",
+    "...kk......kk...",
+    "...kk......kk...",
+    "................"
+  ] };
+  PIXEL_SPRITES.chicken = { colors: { w: "#f2eee0", W: "#c9c3b4", o: "#ed963b", r: "#c84f47", k: "#302d30" }, rows: [
+    "................",
+    "......ww........",
+    ".....wWWw.......",
+    "....wWwwWw......",
+    "....wwwwww......",
+    "...wwkwwwwo.....",
+    "...wwwwwww......",
+    "....wwwww.......",
+    "....wwwww.......",
+    ".....ooo........",
+    "....oo.oo.......",
+    "................"
+  ] };
+  PIXEL_SPRITES.pigeon = { colors: { g: "#737f8c", G: "#a7bac5", w: "#e8edf0", o: "#d8874b", k: "#293039" }, rows: [
+    "................",
+    "......gg........",
+    ".....gGGg.......",
+    "....gGGGGg......",
+    "...gGGwGGGg.....",
+    "..gGGGGGGGGg....",
+    "...gGGGGGGGg....",
+    "....gggggg......",
+    ".....oo.........",
+    "....o..o........",
+    "................"
+  ] };
+  PIXEL_SPRITES.trash_organik = { colors: { y: "#e8c547", Y: "#b89a26", g: "#4e8b3a", G: "#6dab50" }, rows: [
+    "................",
+    "................",
+    ".......yy.......",
+    "......yyYy......",
+    ".....yy.yYy.....",
+    ".....y..Yyy.....",
+    ".....yy.Yy......",
+    "......yYy.......",
+    ".....GGGGG......",
+    "....GGGGGGG.....",
+    ".....GGGGG......",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................"
+  ] };
+  PIXEL_SPRITES.trash_anorganik = { colors: { w: "#cfe6f2", b: "#6fb7d6", B: "#a9dbf2", c: "#4a8fae" }, rows: [
+    "................",
+    "......wwww......",
+    ".....wbbbbw.....",
+    ".....wbBBbw.....",
+    ".....wbbbbw.....",
+    "......wwww......",
+    "......wcbw......",
+    "......wbbw......",
+    "......wcbw......",
+    "......wbbw......",
+    "......wwww......",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................"
+  ] };
+  PIXEL_SPRITES.trash_b3 = { colors: { k: "#1b1b22", y: "#f0c419", Y: "#c9a110", z: "#8a8a96", h: "#1b1b22" }, rows: [
+    "................",
+    "................",
+    ".....kkkkkk.....",
+    ".....kyYYyk.....",
+    ".....kyhhyk.....",
+    ".....kYYYYk.....",
+    ".....kzzzzk.....",
+    ".....kzzzzk.....",
+    ".....kyYYyk.....",
+    ".....kyhhyk.....",
+    ".....kyYYyk.....",
+    ".....kkkkkk.....",
+    "................",
+    "................",
+    "................",
+    "................"
+  ] };
+  var MACHINE_ROWS = [
+    "........................",
+    ".........gggggggg.......",
+    "........gGGGGGGGGg......",
+    "........gGGGGGGGGg......",
+    "........gGDDDDDDGg......",
+    "........gGDDDDDDGg......",
+    "........gGGGGGGGGg......",
+    ".........gggggggg.......",
+    "......mmmmmmmmmmmm......",
+    ".....mMMMMMMMMMMMMm.....",
+    ".....mMppppppppppMm.....",
+    ".....mMppppppppppMm.....",
+    ".....mMppppppppppMm.....",
+    ".....mMppppppppppMm.....",
+    ".....mMppppppppppMm.....",
+    ".....mMMMMMMMMMMMMm.....",
+    ".....mmmmmmmmmmmmmm.....",
+    ".....mMMMmmmmmmMMMM.....",
+    ".....mmmmmmmmmmmmmm.....",
+    "......mmmm....mmmm......",
+    "......mmmm....mmmm......",
+    "......mmmm....mmmm......",
+    "........................",
+    "........................"
+  ];
+  PIXEL_SPRITES.machine_organik = { colors: { g: "#3f6b2f", G: "#7bbf52", D: "#c9f0a8", m: "#4a3a2a", M: "#7a6248", p: "#8fd15a" }, rows: MACHINE_ROWS };
+  PIXEL_SPRITES.machine_anorganik = { colors: { g: "#2f4f7a", G: "#5b8fc7", D: "#bfe3f7", m: "#3a3a4a", M: "#6a6a80", p: "#6fb7d6" }, rows: MACHINE_ROWS };
+  PIXEL_SPRITES.machine_b3 = { colors: { g: "#6b2f4f", G: "#c75b8f", D: "#f7bfe3", m: "#3a2a3a", M: "#7a5a6a", p: "#f0c419" }, rows: MACHINE_ROWS };
+  PIXEL_SPRITES.drone = { colors: { k: "#22242c", g: "#5b8fc7", G: "#8fbde0", w: "#dfeaf5", D: "#3f6b8f", r: "#ff6a3d" }, rows: [
+    "..............",
+    "...kkkkkkkk...",
+    "..kggggggggk..",
+    ".kgwwwwwwwwgk.",
+    ".kgwDDDDDDwgk.",
+    ".kgwDDDDDDwgk.",
+    "..kggggggggk..",
+    "...kkkkkkkk...",
+    "....r....r....",
+    "...r......r..."
+  ] };
+  PIXEL_SPRITES.mecha = { colors: { k: "#1b1d26", m: "#6b7488", M: "#aab4c8", c: "#2fe0c8", o: "#ff8a3d" }, rows: [
+    "..............",
+    "....kkkkkk....",
+    "...kmmmmmmk...",
+    "...kmccccmk...",
+    "...kmmmmmmk...",
+    "..kkmmmmmmkk..",
+    ".kmkmmmmmmkmk.",
+    ".kmkMMMMMMkmk.",
+    "..kk.mmmm.kk..",
+    ".....mmmm.....",
+    "....kk..kk....",
+    "...kk....kk..."
+  ] };
+  PIXEL_SPRITES.tree = { colors: {
+    g: "#314d35",
+    G: "#50744a",
+    L: "#7f9c5e",
+    H: "#b7c780",
+    t: "#49382a",
+    T: "#987149"
+  }, rows: [
+    "........gggggg..........",
+    "......ggGLLHLLgg..........",
+    ".....gGGLLHHGGg.........",
+    "....gGGGLLHHLLGGGg........",
+    "...gGGGLLHHLLGGGGGg.......",
+    "...gGGGLLHHLLGGGGGg.......",
+    "....gGGLLHHLGGGg........",
+    ".....gGGLLGGGGg.........",
+    "......ggGLLHgg..........",
+    "........tttt............",
+    "........tTTt............",
+    "........tTTt............",
+    "........tttt............"
+  ] };
+  PIXEL_SPRITES.bush = { colors: { g: "#2f6b2a", G: "#4f9b3d" }, rows: [
+    "................",
+    "................",
+    ".....gggg.......",
+    "...ggGGGGgg.....",
+    "..gGGGGGGGGg....",
+    "..gGGGGGGGGg....",
+    "...ggGGGGgg.....",
+    ".....gggg.......",
+    "................",
+    "................"
+  ] };
+  PIXEL_SPRITES.rock = { colors: { k: "#5a5a66", K: "#82828f" }, rows: [
+    "................",
+    "................",
+    "................",
+    ".....kkkk.......",
+    "....kKKKKk......",
+    "...kKKKKKKk.....",
+    "...kKKKKKKk.....",
+    "....kkkkkk......",
+    "................",
+    "................"
+  ] };
+  PIXEL_SPRITES.bench = { colors: { w: "#8a5a30", W: "#b8814a", k: "#3a2a1c" }, rows: [
+    "................",
+    "................",
+    "................",
+    "................",
+    "..wwwwwwwwwwww..",
+    "..wWWWWWWWWWWw..",
+    "..wwwwwwwwwwww..",
+    "..k..........k..",
+    "..k..........k..",
+    "..k..........k.."
+  ] };
+  PIXEL_SPRITES.lamp = { colors: { l: "#f7e9a0", y: "#ffe14d", k: "#3a3a44" }, rows: [
+    ".......ll.......",
+    "......lyyl......",
+    ".....lyyyyl.....",
+    "......lyyl......",
+    ".......kk.......",
+    ".......kk.......",
+    ".......kk.......",
+    ".......kk.......",
+    "......kkkk......"
+  ] };
+  PIXEL_SPRITES.bin = { colors: { b: "#2f4f7a", B: "#5b8fc7" }, rows: [
+    "................",
+    ".....bbbbbb.....",
+    "....bBBBBBBb....",
+    "....bBBBBBBb....",
+    ".....bBBBBb.....",
+    ".....bBBBBb.....",
+    ".....bBBBBb.....",
+    "......bbbb......"
+  ] };
+  PIXEL_SPRITES.pot = { colors: { f: "#e86fa8", F: "#f7a8cc", p: "#a8552f", P: "#c97648" }, rows: [
+    "................",
+    ".....f..f.......",
+    "....fFfFfFf.....",
+    ".....fFfFf......",
+    "....fFfFfFf.....",
+    "......ppp.......",
+    ".....pPPp.......",
+    ".....pPPp.......",
+    "......pp........"
+  ] };
+  PIXEL_SPRITES.pipe = { colors: { k: "#4a4a56", K: "#6e6e7e" }, rows: [
+    "................",
+    "..kkkkkkkkkk....",
+    "..kKKKKKKKKk....",
+    "..kkkkkkkkkk....",
+    "..kKKKKKKKKk....",
+    "..kkkkkkkkkk....",
+    "..kKKKKKKKKk....",
+    "..kkkkkkkkkk....",
+    "..kKKKKKKKKk....",
+    "..kkkkkkkkkk...."
+  ] };
+  PIXEL_SPRITES.tank = { colors: { k: "#3f5f4a", K: "#6f9a80" }, rows: [
+    "................",
+    "....kkkkkk......",
+    "...kKKKKKKk.....",
+    "..kKKKKKKKKk....",
+    "..kKKKKKKKKk....",
+    "..kKKKKKKKKk....",
+    "..kKKKKKKKKk....",
+    "...kKKKKKKk.....",
+    "....kkkkkk......"
+  ] };
+  PIXEL_SPRITES.hay = { colors: { y: "#d9af42", Y: "#f0cf69", k: "#73552e" }, rows: [
+    "................",
+    "......yyyy......",
+    "....yyYYYYyy....",
+    "...yYYYYYYYYy...",
+    "..yYYYYYYYYYYy..",
+    ".yYYYYYYYYYYYYy.",
+    ".yYYYYYYYYYYYYy.",
+    ".yYYYYYYYYYYYYy.",
+    "..kkkkkkkkkkkk..",
+    "................"
+  ] };
+  PIXEL_SPRITES.fence = { colors: { k: "#563b28", w: "#a87548", W: "#c18d5c" }, rows: [
+    "................",
+    "..kk....kk....kk",
+    "..kw....kw....kw",
+    "..kw....kw....kw",
+    "..kw....kw....kw",
+    "kkwwwwwwwwwwwwkk",
+    "kWWWWWWWWWWWWWWk",
+    "kkwwwwwwwwwwwwkk",
+    "..kw....kw....kw",
+    "..kw....kw....kw",
+    "..kk....kk....kk",
+    "................"
+  ] };
+  PIXEL_SPRITES.table = { colors: { k: "#4b3022", b: "#805638", B: "#b07c4d" }, rows: [
+    "................",
+    "..bbbbbbbbbbbb..",
+    "..bBBBBBBBBBBb..",
+    "..bbbbbbbbbbbb..",
+    "....kk....kk....",
+    "....kk....kk....",
+    "................"
+  ] };
+  PIXEL_SPRITES.stove = { colors: { k: "#30333b", K: "#686c76", o: "#ef8b38", y: "#ffd45a" }, rows: [
+    "................",
+    "...kkkkkkkkkk...",
+    "..kKKKKKKKKKKk..",
+    "..kK..oooo..Kk..",
+    "..kK.oyyyyo.Kk..",
+    "..kK..oooo..Kk..",
+    "..kkkkkkkkkkkk..",
+    "....kk....kk....",
+    "....kk....kk...."
+  ] };
+  PIXEL_SPRITES.fountain = { colors: { k: "#344656", K: "#478db2", b: "#478db2", B: "#7bd4e4", w: "#d5faff" }, rows: [
+    "......ww........",
+    ".....bBBb.......",
+    "......bb........",
+    "....b..b..b.....",
+    "...bB..B..Bb....",
+    "..bbbbbbbbbb....",
+    "..bBBBBBBBBb....",
+    "...bbbbbbbb.....",
+    "....kkkkkk......",
+    "...kKKKKKKk.....",
+    "...kkkkkkkk.....",
+    "................"
+  ] };
+  PIXEL_SPRITES.pine = { colors: {
+    g: "#294b38",
+    G: "#47704a",
+    L: "#73945a",
+    H: "#a8bc78",
+    t: "#533f2c",
+    T: "#9a754c"
+  }, rows: [
+    ".......gg.......",
+    "......gGGg......",
+    ".....gGGLGg.....",
+    "....gGGLHGGg....",
+    "...gGGLGGHGGg...",
+    "......gGGLg......",
+    ".....gGHLGg.....",
+    "....gGGLGGGg....",
+    "...gGGHGGGLGg...",
+    "......gGGLg......",
+    ".....gGGHGGg.....",
+    "....gGGLGGGg....",
+    ".......tt.......",
+    ".......tT.......",
+    ".......tt......."
+  ] };
+  function makeForestTreeRows() {
+    const width = 28;
+    const height = 32;
+    const clusters = [
+      [7, 8, 6, 7],
+      [14, 6, 7, 6],
+      [21, 8, 6, 7],
+      [9, 15, 8, 7],
+      [18, 15, 8, 7]
+    ];
+    const hasLeaves = (x, y) => clusters.some(
+      ([cx, cy, rx, ry]) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1
+    );
+    const rows = [];
+    for (let y = 0; y < height; y++) {
+      let row = "";
+      for (let x = 0; x < width; x++) {
+        let pixel = ".";
+        if (y < 23 && hasLeaves(x, y)) {
+          const edge = !hasLeaves(x - 1, y) || !hasLeaves(x + 1, y) || !hasLeaves(x, y - 1) || !hasLeaves(x, y + 1);
+          const noise = (x * 37 + y * 67 + x * y * 13 + 19) % 101 / 100;
+          if (edge) pixel = "k";
+          else if (noise > 0.94 && y < 17) pixel = "H";
+          else if (noise > 0.69 || (x + y * 2) % 23 === 0) pixel = "L";
+          else if (noise < 0.22 || y > 16) pixel = "d";
+          else pixel = "G";
+        }
+        if (y >= 22 && x >= 12 && x <= 15)
+          pixel = x === 12 ? "t" : x === 15 ? "b" : (x + y) % 4 === 0 ? "T" : "b";
+        row += pixel;
+      }
+      rows.push(row);
+    }
+    return rows;
+  }
+  PIXEL_SPRITES.forest_tree = { colors: {
+    k: "#25372d",
+    d: "#324c37",
+    G: "#4e7047",
+    L: "#7c9d60",
+    H: "#b7c780",
+    t: "#4d3929",
+    b: "#725337",
+    T: "#a17a4f"
+  }, rows: makeForestTreeRows() };
+  PIXEL_SPRITES.bridge = { colors: { k: "#493222", w: "#a67548", W: "#c18e5d" }, rows: [
+    "................",
+    "..kk..........kk",
+    "..kw..........wk",
+    "..kw..........wk",
+    "..kwwwwwwwwwwwwk",
+    "..kWWWWWWWWWWWWk",
+    "..kwwwwwwwwwwwwk",
+    "..kkkkkkkkkkkkkk",
+    "..kk..........kk",
+    "................"
+  ] };
+  PIXEL_SPRITES.facade = { colors: { k: "#493d3a", r: "#9a6250", R: "#c69272", w: "#e6c6a2" }, rows: [
+    "...kkkkkkkkkk...",
+    "...krrrrrrrrk...",
+    "...krRrRrRrrk...",
+    "...krrrrrrrrk...",
+    "...kwwk..kwwk...",
+    "...kwwk..kwwk...",
+    "...krrrrrrrrk...",
+    "...krrrrrrrrk...",
+    "...kkkkkkkkkk..."
+  ] };
+  PIXEL_SPRITES.flag = { colors: { k: "#34343c", r: "#d9483b", w: "#f4f0e5" }, rows: [
+    ".......k........",
+    ".......krrrr....",
+    ".......krrrr....",
+    ".......kwwww....",
+    ".......kwwww....",
+    ".......k........",
+    ".......k........",
+    ".......k........",
+    "......kkk......."
+  ] };
+  PIXEL_SPRITES.hoop = { colors: { k: "#37333c", o: "#e9874d", w: "#f3ede0" }, rows: [
+    ".....kkkkkk.....",
+    "....k......k....",
+    "....k......k....",
+    ".....kkkkkk.....",
+    ".......ww.......",
+    "......w..w......",
+    ".....w....w.....",
+    "....w......w....",
+    "................"
+  ] };
+  PIXEL_SPRITES.desk = { colors: { k: "#34343e", b: "#55475d", B: "#81708d", w: "#aac7d2" }, rows: [
+    "................",
+    "..bbbbbbbbbbbb..",
+    "..bBBBBBBBBBBb..",
+    "..bbbbbbbbbbbb..",
+    "....kk....kk....",
+    "....kk....kk....",
+    "...wwww.........",
+    "...w..w........."
+  ] };
+  PIXEL_SPRITES.printer = { colors: { k: "#333640", K: "#6e7480", w: "#d7dce2", b: "#6ca6cb" }, rows: [
+    "................",
+    "....wwwwww......",
+    "...w......w.....",
+    "..kkkkkkkkkkk...",
+    "..kKKKKKKKKKk...",
+    "..kKwwwwwwKKk...",
+    "..kkkkkkkkkkk...",
+    "....bbbbbb......",
+    "................"
+  ] };
+  PIXEL_SPRITES.bed = { colors: { k: "#394552", w: "#e5e3db", b: "#64a9c5", c: "#b5dbe5" }, rows: [
+    "................",
+    "..kkkkkkkkkkkk..",
+    "..kwwwwwwwwwwk..",
+    "..kcccccwwwwwk..",
+    "..kcccccwwwwwk..",
+    "..kwwwwwwwwwwk..",
+    "..kkkkkkkkkkkk..",
+    "..kk........kk..",
+    "..kk........kk.."
+  ] };
+  PIXEL_SPRITES.medical = { colors: { w: "#e8e8e2", r: "#d64d58", k: "#4b515d" }, rows: [
+    "................",
+    "......ww........",
+    "......ww........",
+    "....wwwwww......",
+    "....wwwwww......",
+    "......ww........",
+    "......ww........",
+    "................"
+  ] };
+  PIXEL_SPRITES.conveyor = { colors: { k: "#353a43", K: "#6c727d", b: "#a6afb8", w: "#d2d7dc" }, rows: [
+    "................",
+    "..kkkkkkkkkkkk..",
+    "..kK..K..K..Kk..",
+    "..kK..K..K..Kk..",
+    "..kkkkkkkkkkkk..",
+    "...wwwwwwwwww...",
+    "....kkkkkkkk....",
+    "................"
+  ] };
+  PIXEL_SPRITES.forklift = { colors: { k: "#30333b", y: "#e4b83f", Y: "#f2cf66", b: "#6f8796" }, rows: [
+    "................",
+    "....yyyyyy......",
+    "....yYYYYy......",
+    "..kk.yYYYYy.....",
+    "..kYyyyyyyyyk...",
+    "..kYybbbbbbbk...",
+    "..kYyyyyyyyyk...",
+    "..kkkk....kkk...",
+    "....kk....kk....",
+    "................"
+  ] };
+  PIXEL_SPRITES.oil = { colors: { k: "#171b20", K: "#343d43", g: "#617b45", G: "#8ca45a" }, rows: [
+    "................",
+    "......kk........",
+    "....kKKKKk......",
+    "...kKKGGKKk.....",
+    "..kKKGGGGKKk....",
+    "..kKKKKKKKKk....",
+    "...kkKKKKkk.....",
+    ".....kkkk.......",
+    "................"
+  ] };
+  PIXEL_SPRITES.portal = { colors: { p: "#5fe0ff", P: "#bff4ff" }, rows: [
+    "................",
+    "................",
+    "................",
+    ".....pppppp.....",
+    "...pPPPPPPPPp...",
+    "..pp........pp..",
+    "..p..........p..",
+    "..p..........p..",
+    "..pp........pp..",
+    "...pPPPPPPPPp...",
+    ".....pppppp.....",
+    "................",
+    "................",
+    "................"
+  ] };
+  PIXEL_SPRITES.gedung_sate = { colors: { w: "#e8e4d8", W: "#c9c4b4", k: "#4a4438" }, rows: [
+    "................................",
+    "...............k................",
+    "..............kkk...............",
+    ".............k.w.k..............",
+    "..............w.w...............",
+    ".............kwkwk..............",
+    "..............w.w...............",
+    "..............kwk...............",
+    ".............kw.wk..............",
+    "..............w.w...............",
+    "..............kwk...............",
+    "...............w................",
+    "..............www...............",
+    ".............wwwww..............",
+    "............wwwwwww.............",
+    "...........wwwwwwwww............",
+    "..........wwwwwwwwwww...........",
+    ".........wwwwwwwwwwwww..........",
+    "........wwwwwwwwwwwwwww.........",
+    ".......wwwwwwwwwwwwwwwww........",
+    "......wwwwwwwwwwwwwwwwwww.......",
+    ".....wwwwwwwwwwwwwwwwwwwww......",
+    "....wwwwwwwwwwwwwwwwwwwwwww.....",
+    "...wwwwwwwwwwwwwwwwwwwwwwwww....",
+    "...wWWWWWWWWWWWWWWWWWWWWWWWw....",
+    "...wWkkWkkWkkWkkWkkWkkWkkWWw....",
+    "...wWWWWWWWWWWWWWWWWWWWWWWWw....",
+    "...wWkkWkkWkkWkkWkkWkkWkkWWw....",
+    "...wWWWWWWWWWWWWWWWWWWWWWWWw....",
+    "...wWkkWkkWkkWkkWkkWkkWkkWWw....",
+    "...wWWWWWWWWWWWWWWWWWWWWWWWw....",
+    "...wWkkWkkWkkWkkWkkWkkWkkWWw....",
+    "...wWWWWWWWWWWWWWWWWWWWWWWWw....",
+    "...wWWWWWWWWWWWWWWWWWWWWWWWw....",
+    "...wWkkkkkkkkkkkkkkkkkkkkkWw....",
+    "...wWWWWWWWWWWWWWWWWWWWWWWWw....",
+    "...wwwwwwwwwwwwwwwwwwwwwwwww....",
+    "...wwwwwwwwwwwwwwwwwwwwwwwww....",
+    "................................"
+  ] };
+  PIXEL_SPRITES.kalpataru = { colors: { t: "#6a4a24", T: "#8f6a38", g: "#2f6b2a", G: "#57a83f", y: "#ffe14d" }, rows: [
+    "..........yyyy..........",
+    ".......gggGGGGggg.......",
+    ".....gGGGGGGGGGGGg.....",
+    "....gGGGGGGGGGGGGGg....",
+    "...gGGGGGGGGGGGGGGGg...",
+    "...gGGGGGGGGGGGGGGGg...",
+    "....gGGGGGGGGGGGGGg....",
+    ".....gGGGGGGGGGGGg.....",
+    ".......gggGGGGggg.......",
+    "..........yyyy..........",
+    "........tttttt..........",
+    "........tTTTTt..........",
+    "........tTTTTt..........",
+    "........tttttt..........",
+    ".......tttttttt.........",
+    "......tttttttttt........"
+  ] };
+  PIXEL_SPRITES.monumen = { colors: { y: "#ffd94d", Y: "#c9a110", k: "#4a4438", w: "#fff6cf" }, rows: [
+    "...........k............",
+    "..........kyk...........",
+    "...........k............",
+    "..........kyk...........",
+    ".........kYYYk..........",
+    "........kyYYYyk.........",
+    ".......kYYYYYYYk........",
+    "......kYYYYYYYYYk.......",
+    ".....kYYYYYYYYYYYk......",
+    "....kYYYYYYYYYYYYYk.....",
+    "...kYYYYYYYYYYYYYYYk....",
+    "..kYYYYYYYYYYYYYYYYYk...",
+    "..kYYwYYwYYwYYwYYwYYk...",
+    "..kYYYYYYYYYYYYYYYYYk...",
+    "..kYYwYYwYYwYYwYYwYYk...",
+    "..kkkkkkkkkkkkkkkkkkk..."
+  ] };
+
+  // src/render/sprite-cache.js
+  var CACHE = /* @__PURE__ */ new Map();
+  function padRows(rows) {
+    const w = rows.reduce((m, r) => Math.max(m, r.length), 0);
+    return rows.map((r) => r.padEnd(w, "."));
+  }
+  function shadeColor(color, amount) {
+    const value = Number.parseInt(color.slice(1), 16);
+    const channels = [
+      value >> 16 & 255,
+      value >> 8 & 255,
+      value & 255
+    ].map((channel) => Math.max(0, Math.min(255, Math.round(channel * amount))));
+    return `rgb(${channels[0]},${channels[1]},${channels[2]})`;
+  }
+  function buildSpriteCanvas(rows, colors, flip) {
+    const g = padRows(rows);
+    const w = g[0].length, h = g.length;
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    const x = c.getContext("2d");
+    x.imageSmoothingEnabled = false;
+    if (flip) {
+      x.translate(w, 0);
+      x.scale(-1, 1);
+    }
+    for (let j = 0; j < h; j++) {
+      for (let i = 0; i < w; i++) {
+        const ch = g[j][i];
+        if (ch === ".") continue;
+        const col = colors[ch];
+        if (!col) continue;
+        const verticalShade = 1.16 - j / Math.max(1, h - 1) * 0.3;
+        const pixelTexture = (i * 13 + j * 7) % 11 === 0 ? 0.05 : 0;
+        x.fillStyle = shadeColor(col, verticalShade + pixelTexture);
+        x.fillRect(i, j, 1, 1);
+      }
+    }
+    return c;
+  }
+  function getSprite(name, flip) {
+    const key = name + (flip ? "#f" : "");
+    if (CACHE.has(key)) return CACHE.get(key);
+    const def = PIXEL_SPRITES[name];
+    if (!def) return null;
+    const cv = buildSpriteCanvas(def.rows, def.colors, flip);
+    CACHE.set(key, cv);
+    return cv;
+  }
+  function drawImageWithShadow(ctx2, image, x, y, width, height, strength = 0.32) {
+    ctx2.save();
+    ctx2.shadowColor = `rgba(5, 9, 12, ${strength})`;
+    ctx2.shadowBlur = 2 * S;
+    ctx2.shadowOffsetX = 2 * S;
+    ctx2.shadowOffsetY = 3 * S;
+    ctx2.drawImage(image, x, y, width, height);
+    ctx2.restore();
+  }
+  function drawDecorSprite(ctx2, name, tx, ty) {
+    const cv = getSprite(name);
+    if (!cv) return;
+    const px = tx * T * S + T * S / 2 - cv.width * S / 2;
+    const py = ty * T * S + T * S - cv.height * S;
+    if (name === "portal") {
+      ctx2.drawImage(cv, Math.round(px), Math.round(py), cv.width * S, cv.height * S);
+      return;
+    }
+    drawImageWithShadow(
+      ctx2,
+      cv,
+      Math.round(px),
+      Math.round(py),
+      cv.width * S,
+      cv.height * S,
+      name === "tree" || name === "pine" || name === "forest_tree" || name === "gedung_sate" ? 0.42 : 0.28
+    );
+  }
+
+  // src/render/draw.js
+  function draw(ctx2, map, canvas2) {
+    ctx2.save();
+    if (PLAYER_STATE.shake > 0) {
+      const s = PLAYER_STATE.shake;
+      ctx2.translate(rnd(-s, s), rnd(-s, s));
+    }
+    ctx2.fillStyle = "#080a10";
+    ctx2.fillRect(-20, -20, canvas2.width + 40, canvas2.height + 40);
+    ctx2.drawImage(buildFloor(map), 0, 0, map.w * T * S, map.h * T * S);
+    if (map.id === "z_taman") {
+      ctx2.fillStyle = "rgba(255,178,91,.12)";
+      ctx2.fillRect(0, 0, map.w * T * S, map.h * T * S);
+    }
+    if (map.id === "z_hutan") {
+      const t = performance.now() / 1e3;
+      for (let i = 0; i < 10; i++) {
+        const x = (i * 83 + t * (8 + i % 4) * S) % (map.w * T * S);
+        const y = (i * 41 + t * (12 + i % 3) * S) % (map.h * T * S);
+        ctx2.fillStyle = i % 2 ? "#c1a34b" : "#7b9b45";
+        ctx2.fillRect(x, y, 2 * S, S);
+      }
+    }
+    const pulse = (Math.sin(performance.now() / 260) + 1) / 2;
+    for (const p of map.portals) {
+      ctx2.globalAlpha = 0.18 + pulse * 0.28;
+      ctx2.fillStyle = "#5fe0ff";
+      ctx2.beginPath();
+      ctx2.ellipse(p.x * T * S + T * S / 2, p.y * T * S + T * S / 2, T * S * 0.55, T * S * 0.3, 0, 0, 6.3);
+      ctx2.fill();
+      ctx2.globalAlpha = 1;
+      drawDecorSprite(ctx2, "portal", p.x, p.y);
+    }
+    const list = [];
+    if (map.machine) {
+      const machine = map.machine;
+      list.push({
+        y: machine.ty * T + 2 * T,
+        fn: () => {
+          const cv = getSprite("machine_" + machine.theme);
+          if (!cv) return;
+          const x = (machine.tx * T + T) * S;
+          const y = (machine.ty * T + 2 * T) * S;
+          drawImageWithShadow(
+            ctx2,
+            cv,
+            Math.round(x - cv.width * S / 2),
+            Math.round(y - cv.height * S / 2),
+            cv.width * S,
+            cv.height * S
+          );
+          const left = x - cv.width * S / 2;
+          const top = y - cv.height * S / 2;
+          const frame = Math.floor(performance.now() / 140);
+          if (machine.theme === "organik") {
+            ctx2.fillStyle = "#d8ff8a";
+            ctx2.fillRect(left + (9 + frame % 3) * S, top + (12 - frame % 4) * S, 2 * S, 2 * S);
+            ctx2.fillRect(left + (15 - frame % 4) * S, top + (15 - (frame + 2) % 4) * S, S, S);
+          } else if (machine.theme === "anorganik") {
+            ctx2.fillStyle = "#b7f4ff";
+            ctx2.fillRect(left + 7 * S, top + (10 + frame % 7) * S, 10 * S, S);
+          } else {
+            const tubes = ["#67efff", "#ff56d7", "#9dff45", "#ffd34e", "#9b6bff", "#ffffff"];
+            for (let i = 0; i < tubes.length; i++) {
+              ctx2.fillStyle = tubes[(i + frame) % tubes.length];
+              ctx2.fillRect(left + (5 + i * 2) * S, top + 8 * S, S, 2 * S);
+            }
+          }
+        }
+      });
+    }
+    (map.decor || []).forEach((d) => list.push({
+      y: d.ty * T + T,
+      fn: () => {
+        drawDecorSprite(ctx2, d.s, d.tx, d.ty);
+        if (d.s === "fountain") {
+          const phase = Math.floor(performance.now() / 180) % 3;
+          const x = (d.tx * T + T / 2) * S;
+          const y = (d.ty * T + T - 12 + 4) * S;
+          ctx2.fillStyle = phase === 1 ? "#d5faff" : "#7bd4e4";
+          ctx2.fillRect(x - 2 * S, y - phase * S, S, S);
+          ctx2.fillRect(x + 2 * S, y - (phase + 1) % 3 * S, S, S);
+        } else if (d.s === "conveyor") {
+          const offset = Math.floor(performance.now() / 110) % 4;
+          const x = d.tx * T * S;
+          const y = (d.ty * T + T - 8 + 4) * S;
+          ctx2.fillStyle = "#d2d7dc";
+          for (let i = 0; i < 4; i++)
+            ctx2.fillRect(x + (i * 4 + offset) % 16 * S, y, 2 * S, S);
+        }
+      }
+    }));
+    const drawIdleActor = (actor, interactive) => {
+      list.push({
+        y: (actor.y + 1) * T,
+        fn: () => {
+          const cv = getSprite(actor.sprite);
+          if (!cv) return;
+          const x = (actor.x * T + T / 2) * S;
+          const foot = (actor.y * T + T) * S;
+          const bob = Math.sin(performance.now() / 460 + (actor.phase || 0)) * (interactive ? 0.7 : 1.1) * S;
+          const top = foot - cv.height * S + bob;
+          ctx2.globalAlpha = 0.2;
+          ctx2.fillStyle = "#000";
+          ctx2.beginPath();
+          ctx2.ellipse(x, foot, 9 * S * 0.5, 4 * S * 0.5, 0, 0, 6.3);
+          ctx2.fill();
+          ctx2.globalAlpha = 1;
+          drawImageWithShadow(
+            ctx2,
+            cv,
+            Math.round(x - cv.width * S / 2),
+            Math.round(top),
+            cv.width * S,
+            cv.height * S,
+            0.2
+          );
+          if (actor.name) {
+            ctx2.font = "bold 10px ui-monospace,monospace";
+            ctx2.textAlign = "center";
+            ctx2.fillStyle = "#10141d";
+            ctx2.fillText(actor.name, x + 1, top - 4);
+            ctx2.fillStyle = "#f2e7c6";
+            ctx2.fillText(actor.name, x, top - 5);
+            ctx2.textAlign = "left";
+          }
+        }
+      });
+    };
+    (map.npcs || []).forEach((npc) => drawIdleActor(npc, true));
+    (map.animals || []).forEach((animal) => drawIdleActor(animal, false));
+    map.trash.forEach((tr) => list.push({
+      y: tr.y,
+      fn: () => {
+        const bob = Math.sin(performance.now() / 300 + tr.bob) * 2;
+        const cv = getSprite("trash_" + tr.type);
+        if (cv) drawImageWithShadow(
+          ctx2,
+          cv,
+          Math.round(tr.x * S - cv.width * S / 2),
+          Math.round(tr.y * S - cv.height * S + bob * S),
+          cv.width * S,
+          cv.height * S,
+          0.22
+        );
+        ctx2.globalAlpha = 0.2;
+        ctx2.fillStyle = "#000";
+        ctx2.beginPath();
+        ctx2.ellipse(tr.x * S, (tr.y + 2) * S, 7 * S * 0.5, 3 * S * 0.5, 0, 0, 6.3);
+        ctx2.fill();
+        ctx2.globalAlpha = 1;
+      }
+    }));
+    if (map.kind === "lobby") {
+      (map.showcase || []).forEach((slot, i) => {
+        const id = PLAYER_STATE.decor[i];
+        if (!id) return;
+        const it = findItem(id);
+        if (!it) return;
+        list.push({ y: slot.ty * T + T, fn: () => drawDecorSprite(ctx2, it.s, slot.tx, slot.ty) });
+      });
+      if (PLAYER_STATE.mythics.organik)
+        list.push({ y: 3 * T + T, fn: () => drawDecorSprite(ctx2, "kalpataru", 14, 2) });
+      if (PLAYER_STATE.mythics.anorganik)
+        list.push({ y: 3 * T + T, fn: () => drawDecorSprite(ctx2, "monumen", 6, 2) });
+    }
+    list.push({
+      y: PLAYER_STATE.y,
+      fn: () => {
+        const spriteName = PLAYER_STATE.dir === "right" ? "player_left" : `player_${PLAYER_STATE.dir}`;
+        const cv = getSprite(spriteName, PLAYER_STATE.dir === "right");
+        if (!cv) return;
+        const off = PLAYER_STATE.frame ? 1 : 0;
+        ctx2.globalAlpha = 0.22;
+        ctx2.fillStyle = "#000";
+        ctx2.beginPath();
+        ctx2.ellipse(PLAYER_STATE.x * S, (PLAYER_STATE.y + 1) * S, 9 * S * 0.5, 4 * S * 0.5, 0, 0, 6.3);
+        ctx2.fill();
+        ctx2.globalAlpha = 1;
+        drawImageWithShadow(
+          ctx2,
+          cv,
+          Math.round(PLAYER_STATE.x * S - cv.width * S / 2) + off * S,
+          Math.round(PLAYER_STATE.y * S - cv.height * S),
+          cv.width * S,
+          cv.height * S,
+          0.25
+        );
+      }
+    });
+    PLAYER_STATE.collectors.forEach((collector, index) => {
+      list.push({
+        y: PLAYER_STATE.y - 30 + index * 0.01,
+        fn: () => {
+          const t = performance.now() / 400 + index * 1.7;
+          const mx = (PLAYER_STATE.x + Math.cos(t) * 34) * S;
+          const my = (PLAYER_STATE.y - 52 + Math.sin(t * 1.7) * 7) * S;
+          const cv = getSprite(collector.type === "b3" ? "mecha" : "drone");
+          if (cv) drawImageWithShadow(
+            ctx2,
+            cv,
+            mx - cv.width * S / 2,
+            my,
+            cv.width * S,
+            cv.height * S,
+            0.24
+          );
+        }
+      });
+    });
+    list.sort((a, b) => a.y - b.y);
+    list.forEach((o) => o.fn());
+    for (const p of particles) {
+      ctx2.globalAlpha = clamp(p.life * 2, 0, 1);
+      ctx2.fillStyle = p.c;
+      ctx2.fillRect(p.x * S, p.y * S, p.s * S, p.s * S);
+    }
+    ctx2.globalAlpha = 1;
+    ctx2.font = "bold 13px ui-monospace,monospace";
+    ctx2.textAlign = "center";
+    for (const f of floats) {
+      ctx2.globalAlpha = clamp(f.life, 0, 1);
+      ctx2.fillStyle = "#000";
+      ctx2.fillText(f.text, f.x * S + 1, f.y * S + 1);
+      ctx2.fillStyle = f.c;
+      ctx2.fillText(f.text, f.x * S, f.y * S);
+    }
+    ctx2.globalAlpha = 1;
+    ctx2.textAlign = "left";
+    const vignette = ctx2.createRadialGradient(
+      canvas2.width / 2,
+      canvas2.height / 2,
+      Math.min(canvas2.width, canvas2.height) * 0.28,
+      canvas2.width / 2,
+      canvas2.height / 2,
+      Math.max(canvas2.width, canvas2.height) * 0.72
+    );
+    vignette.addColorStop(0, "rgba(5, 8, 12, 0)");
+    vignette.addColorStop(1, "rgba(5, 8, 12, 0.25)");
+    ctx2.fillStyle = vignette;
+    ctx2.fillRect(0, 0, canvas2.width, canvas2.height);
+    if (DEBUG.revealHitbox) {
+      ctx2.strokeStyle = "#ff0";
+      ctx2.strokeRect((PLAYER_STATE.x - 7) * S, (PLAYER_STATE.y - 9) * S, 14 * S, 9 * S);
+    }
+    ctx2.restore();
+    ctx2.fillStyle = "rgba(6,9,15,.72)";
+    ctx2.fillRect(0, canvas2.height - 24, canvas2.width, 24);
+    ctx2.fillStyle = "#9fb4d8";
+    ctx2.font = "11px ui-monospace,monospace";
+    ctx2.fillText(map.name + "  -  WASD/panah gerak - E interaksi - ESC tutup", 10, canvas2.height - 8);
+  }
+
+  // src/main.js
+  var canvas = document.getElementById("game");
+  var ctx = canvas.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+  function resizeCanvas(map) {
+    const width = map.w * T * S;
+    const height = map.h * T * S;
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+      ctx.imageSmoothingEnabled = false;
+    }
+  }
+  bindUI();
+  setPullHandler(doPull);
+  setTravelHandler(travel);
+  window.addEventListener("keydown", (e) => {
+    const k = e.key.toLowerCase();
+    if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(k)) e.preventDefault();
+    if (e.repeat && (k === "e" || k === " ")) return;
+    if (k === "escape") {
+      if (isDialogueOpen()) closeDialogue();
+      else closeAll();
+      return;
+    }
+    keys.add(k);
+    if ((k === "e" || k === " ") && isDialogueOpen()) {
+      advanceDialogue();
+      return;
+    }
+    if ((k === "e" || k === " ") && !anyPanelOpen() && RUNTIME.transitioning === 0) interact();
+  });
+  window.addEventListener("keyup", (e) => keys.delete(e.key.toLowerCase()));
+  function loop(t) {
+    const dt = Math.min(0.05, (t - RUNTIME.lastT) / 1e3 || 0);
+    RUNTIME.lastT = t;
+    const map = maps_default[PLAYER_STATE.map];
+    resizeCanvas(map);
+    initMap(map);
+    if (!anyPanelOpen() && RUNTIME.transitioning === 0) updatePlayer(dt);
+    updateAutoPick(map, dt);
+    updateInteract(map);
+    map._spawnT += dt;
+    if (map._spawnT > 3.2) {
+      map._spawnT = 0;
+      spawnTrash(map);
+    }
+    updateEffects(dt);
+    draw(ctx, map, canvas);
+    if (RUNTIME.transitioning > 0) {
+      ctx.fillStyle = `rgba(0,0,0,${RUNTIME.transitioning * 0.9})`;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+    requestAnimationFrame(loop);
+  }
+  function boot() {
+    for (const id in maps_default) {
+      const m = maps_default[id];
+      initMap(m);
+      if (m.kind === "zone") for (let i = 0; i < 4; i++) spawnTrash(m);
+    }
+    PLAYER_STATE.map = "lobby";
+    const lobby = maps_default[PLAYER_STATE.map];
+    const spawn = getMapSpawn(lobby);
+    PLAYER_STATE.x = spawn.x;
+    PLAYER_STATE.y = spawn.y;
+    resizeCanvas(lobby);
+    updateHUD();
+    toast("Selamat datang, Kang Pisman!");
+    requestAnimationFrame(loop);
+  }
+  boot();
+})();
+
+</script>
+</body>
+</html>
